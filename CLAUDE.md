@@ -1,0 +1,69 @@
+# armature-mcp
+
+An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop, Claude Code, any MCP client) ask an Armature hub about a learning design: what it holds, why each decision was made, what a change would touch, each answer read at a named commit. With writes on, it also opens a proposal branch and files notes and findings there as an agent acting for the person; a person reads them and decides. It is a client of the hub like any other tool: it reads `/api/v1` through `@armature/client` and never touches the store. `README.md` says how to run and attach it.
+
+## Where this repo's instructions live
+
+- **Shared rules** for every Armature repo: imported at the end of this section, from `armature-practice` (private).
+- **Rules for a repo that uses a hub:** imported after them, `armature-practice/claude/modules/hub-client.md`.
+- **Issues:** the `github-issues` skill, linked into `.claude/skills/` by `armature-practice/scripts/link-skill.sh`.
+- **State and log:** `.claude/SESSION.md` and `.claude/HISTORY.md`, kept as the shared rules' Sessions section says; the close is `armature-practice/claude/update-session.md`.
+- **Tooling facts** about this Mac, `git`, `gh`, auto mode and Claude Code: `armature-practice/claude/tooling.md`, read before scripting `git`, `gh` or shell work.
+- **If `~/Dev/armature-practice` is missing** on this machine, the imports and the close load nothing and say nothing: say so before any work.
+- **This repo's own facts:** the rest of this file. Where it disagrees with the shared rules, this file wins here and the disagreement goes to Amos.
+
+@~/Dev/armature-practice/claude/practice.md
+@~/Dev/armature-practice/claude/modules/hub-client.md
+
+## The repo
+
+- `mossglenn/armature-mcp` on GitHub, public, MIT, created 2026-11-21, cloned at `~/Dev/armature-mcp`.
+- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 18). Code, tests and Armature cite these sections by number: never renumber them.
+- Read at the start: nothing else.
+
+## Repository map
+
+- `src/index.ts`: the stdio entry. `src/config.ts`: the configuration, from the environment only. `src/server.ts`: the server, `HUB_REVISION`, and the `instructions` every conversation gets (`docs/plan.md` §8).
+- `src/answer.ts`: the summary and the size budget (§5). `src/args.ts`: the shared arguments, `branch` or `ref` and the record (§4).
+- `src/tools/`: `hub.ts` (orientation, §4.1), `records.ts` (§4.2), `intelligence.ts` (§4.3), `proposals.ts` (§4.5, writes), `format.ts` (how the summaries say things); each but `format.ts` with its reasons at its top.
+- `test/`: `helpers.ts` (the SDK's client over an in-memory pair, and a fake hub); `server`, `tools` and `proposals` against the fake hub; `config` the environment's parsing; `stdio` the built server; `contract` against a real hub.
+- `docs/plan.md`: the design and what building decided (The repo, above).
+- `dist/`: the built `armature-mcp.mjs`, ignored by git.
+- `.github/`: `workflows/ci.yml` (CI) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
+- `.claude/`: `SESSION.md`, `HISTORY.md`, and the skill's link (Where this repo's instructions live).
+
+## Build and test
+
+- pnpm 10.28.0; Node 22 or later (22 in CI); TypeScript 5.9.3, esbuild 0.25.12, Vitest 4.0.8; `@modelcontextprotocol/server` 2.4.0 with Zod 4.3.6, and `@modelcontextprotocol/client` 2.4.0 for the tests. No linter or formatter is configured: never run Prettier or any other over the files. The build is not committed, so there is no drift check.
+- `pnpm install`; `pnpm run build` writes `dist/armature-mcp.mjs`; `pnpm run typecheck`; `pnpm test` runs everything that needs no hub. `stdio.test.ts` needs the build first and is skipped without it.
+- The pin: `@armature/client` and `@armature/types` at Armature `7a8e48c` (client revision 2026-11-21). `HUB_REVISION`, `2026-11-20` (`src/server.ts`), is the oldest revision with every route the server calls; a capability the hub lacks removes its tools at start (`GET /discover`, `docs/plan.md` §8) rather than requiring a newer revision. It moves, with the pin in the same commit, only when a tool comes to require a newer route; the pin may move alone.
+- Real-hub tests: database `armature_mcp_contract`, the hub on port 3199, both started from Armature as `README.md` § Development says. Run them as `ARMATURE_HUB_URL=http://localhost:3199 pnpm test`; without that variable, `contract.test.ts` and the hub case of `stdio.test.ts` are skipped.
+- **Claude Desktop on this Mac runs this checkout's build:** its `armature` server is `dist/armature-mcp.mjs` here, with writes on and Node by absolute path (set up 2026-11-22 for the demonstration; Armature's `docs/icicle-demo-script.md`). A build made on a branch is what the next take runs: rebuild from `main` before one.
+- **Reset before every run,** with `TERMINUS_DB=armature_mcp_contract npm run demo:reset` in Armature, not `hub-client.md`'s recreate, which loads the main seed: the suite reads the ICICLE seed, expects `main` as that seed leaves it, and its last block opens a branch, whose Owner grant lands on `main`.
+
+## CI
+
+`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
+
+## Branches and commits
+
+- Branches: `m<n>/<topic>` for a milestone of `docs/plan.md` §12 (`m4/proposals`), `docs/<topic>` for documents and instructions.
+- Commit scopes: none so far; `feat`, `fix`, `test`, `docs`, `chore` and `ci` are written without one. `docs` takes one scope only, `docs(.claude)`, the session close's commit.
+
+## Documents that follow a change
+
+- `README.md`: its status line when a milestone is built; Configuration, the tools tables and Proposals when a tool, argument or variable changes; Development when a test needs another hub or writes something new.
+- `docs/plan.md`: §4 a tool or argument, §5 the answer form, §8 discovery or the instructions, §12 a milestone's *Built* note, §13 a decision; a building choice as a dated note where the design describes it.
+- `.github/workflows/ci.yml`'s header when a job changes.
+- In Armature, by an Armature pull request (as its PRs #198 and #214 did): `docs/demo-coverage.md` when a tool changes status; `docs/icicle-demo-script.md` when a tool a beat uses changes; `README.md`, `docs/development-plan.md` §2 and `docs/mcp-server-plan.md`'s summary when the server's status changes.
+
+## Sessions
+
+Nothing added.
+
+## What not to do
+
+- **Never write anything but the protocol to standard output:** it is the MCP channel; a message for a person goes to standard error (`src/index.ts`; `README.md`, Configuration).
+- **Never widen the writes** past notes and findings on a branch other than `main` (on a shared hub, only `agent-…` branches), or let the server merge, delete or register users, without a decision in `docs/plan.md` §13 (questions 4, 13 and 17; §4.5, §7).
+- **Never summarize, rank or count people,** in a tool or a summary; the hub refuses a person filter and the server explains why (Armature's ADR-0021; `docs/plan.md` §1).
+- **Never put a contract test that reads `main`'s head after one that opens a branch:** opening a branch writes its Owner grant on `main` (`docs/plan.md` §12, M4's note). The suite opens its branches last.
