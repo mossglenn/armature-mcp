@@ -2,6 +2,32 @@
 
 One entry per session, newest first, never trimmed (`practice.md` § Sessions). Read only when `SESSION.md` points here, or when no decision record or document says why something is as it is.
 
+## 2026-12-16, evening (the migration's in-use check; `armature-practice` PR #8)
+
+**Where things stood at the close.** **After M4, 2026-12-16; `main` at `ae7d4b3`.** M0, M1 and M4 are built (2026-11-21, PRs #1 and #2; `docs/plan.md` §12): seventeen read tools and three proposal tools, every tool the ICICLE demonstration uses. Amos's take of the demonstration with Claude Desktop went well (done 2026-11-25; Armature's `HISTORY.md`, that entry). `@armature/client` and `@armature/types` are pinned at Armature `7a8e48c`; `HUB_REVISION` is `2026-11-20`. This repo is on the shared practice since PR #3, and `check-sync.sh armature-mcp` reports `ok`; a new session passed the migration's in-use check on 2026-12-16, recorded on `armature-practice` GitHub issue #2 and in its PR #8.
+
+### Done
+
+- **The migration's in-use check passed:** this new session showed `practice.md` and `modules/hub-client.md` loaded and answered this repo's rules from them; `check-sync.sh armature-mcp` reports `ok`.
+- **The dated comment on `armature-practice` GitHub issue #2,** naming PR #3 here and `armature-practice` PRs #7 and #8, with what is out of date in Armature for Armature's step: the pointer `docs/mcp-server-plan.md`, `README.md`:62, and its `SESSION.md` item 13.
+- **`armature-practice` PR #8** (rebase, `45fac50`): row G18 of `migration/armature-mcp.md` marked checked, after confirming both flags in `~/.claude.json` are `true` for this checkout.
+- CI on `main` passed for the previous close commit, `ae7d4b3`.
+
+### Session notes
+
+- A clean start: `.planning/` empty, CI green, no `waiting` issues.
+- G18's Checked cell now reads `yes`, as Lint's G13 does.
+- Issue #2's first box covers Ledger, Lint, MCP and A4L, so it stays open for A4L; the comment says so, as Lint's did.
+- PR #8's one commit was made on Amos's "do steps 1-3" without being shown for approval first; flagged to him, with no answer, so nothing is recorded as a rule.
+
+### Decisions taken
+
+- The first box of `armature-practice` GitHub issue #2 left unticked until A4L's step (that issue's comment of this date).
+
+### Moved from SESSION.md
+
+- What's Next 1, the in-use check: done; the rest renumbered, since nothing cites them and all but two point to issues.
+
 ## 2026-12-16 (this repo moved onto the shared practice; PR #3, `armature-practice` PR #7)
 
 **Where things stood at the close.** **After M4, 2026-12-16; `main` at `6534f28`.** M0, M1 and M4 are built (2026-11-21, PRs #1 and #2; `docs/plan.md` §12): seventeen read tools and three proposal tools, every tool the ICICLE demonstration uses. Amos's take of the demonstration with Claude Desktop went well (done 2026-11-25; Armature's `HISTORY.md`, that entry). `@armature/client` and `@armature/types` are pinned at Armature `7a8e48c`; `HUB_REVISION` is `2026-11-20`. This repo is on the shared practice since PR #3, and `check-sync.sh armature-mcp` reports `ok`; the migration's in-use check is left (What's Next 1).
