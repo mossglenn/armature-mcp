@@ -2,6 +2,40 @@
 
 One entry per session, newest first, never trimmed (`practice.md` § Sessions). Read only when `SESSION.md` points here, or when no decision record or document says why something is as it is.
 
+## 2026-12-17 (status kept here, not in Armature; ESLint in check; PRs #11 and #13)
+
+**Where things stood at the close.** **After M4, 2026-12-17; `main` at `a3ff348`.** M0, M1 and M4 are built (2026-11-21, PRs #1 and #2; `docs/plan.md` §12): seventeen read tools and three proposal tools, every tool the ICICLE demonstration uses. `@armature/client` and `@armature/types` are pinned at Armature `7a8e48c`; `HUB_REVISION` is `2026-11-20`. The server's status and remaining work are kept here, in the README's status line, this file and the repo's GitHub issues; Armature keeps none (PR #11). `check` runs ESLint first (PR #13; `docs/plan.md` §13, question 18).
+
+### Done
+
+- **GitHub issue #9, PR #11: this server's status and work live here, not in Armature.** `CLAUDE.md`'s Documents that follow a change keeps only Armature's `docs/icicle-demo-script.md` and says where the status lives; the README's status line links M2 and M3 to GitHub issues #5 and #4 and to the issue list; the plan's status line points to this repo's issues. In `SESSION.md`, the stale note on Armature's item 13 (now a pointer here) was replaced, the pin's rule moved to Notes, and GitHub issue #10 added.
+- **GitHub issue #12 filed** (`enhancement`, `waiting`): the `armature://` links, replacing What's Next item 5's prose; trigger, Armature's GitHub issue #176 losing `waiting`.
+- **GitHub issue #8, PR #13: ESLint in `check`.** ESLint 10.17.0 with typescript-eslint 8.72.1, `recommended` and four type-aware rules (`eslint.config.mjs`); `pnpm run lint` first in `check`; `docs/plan.md` §13 question 18; `CLAUDE.md`, the README's Development and `ci.yml`'s header updated. CI passed on the PR.
+
+### Session notes
+
+- The start found GitHub issues #9 and #10, filed from Armature after the last close. ADR-0093 still reads Proposed on Armature's `main`, so #10 stays `waiting`.
+- Amos asked that this repo manage its own development through its GitHub issues: What's Next now holds only issue pointers and done items, and the one item without an issue (the `armature://` links) became GitHub issue #12.
+- A survey of workflow issues, as opposed to features or bugs: here #8 and #6; in `armature-practice`, #22, #24, #20, #15 and #5 (GitHub issue #24 may already be done in `hub-client.md`, not checked).
+- The linter followed armature-lint's GitHub issue #9 (its decision 20). Tried over `src/` and `test/`: the chosen set and `recommended` alone flagged nothing; the whole type-checked set flagged 44, none a defect; a probe with an un-awaited `client.documents.get(...)` in a handler failed with `no-floating-promises`.
+
+### Facts from 2026-12-17 worth keeping
+
+- Pull requests and issues share one number sequence: PR #11 took the number expected for the new issue, which became #12.
+- A README does not link a bare "#n"; issue references there are written as full links (`README.md`, status line).
+- `check` went from about 10 s to 21 s with the lint step, mostly typescript-eslint's `projectService` building the program.
+- `gh` prints a preview hint ("gh event listen …") after pull request commands; it is noise, not an error.
+
+### Decisions taken
+
+- **The linter:** ESLint with typescript-eslint's `recommended` and four type-aware rules, taken by Claude following armature-lint; `docs/plan.md` §13, question 18, open to overrule (`SESSION.md`, Active Decisions).
+- **What's Next holds only issue pointers and done items;** a standing rule goes to Notes with its home (`SESSION.md`; PR #11).
+
+### Moved from SESSION.md
+
+- The note that Armature's `SESSION.md` item 13 held this repo's state: it is a pointer here now (Armature's `SESSION.md`, checked 2026-12-17).
+- What's Next item 6, GitHub issue #8: done (PR #13).
+
 ## 2026-12-16, evening (the migration's in-use check; `armature-practice` PR #8)
 
 **Where things stood at the close.** **After M4, 2026-12-16; `main` at `ae7d4b3`.** M0, M1 and M4 are built (2026-11-21, PRs #1 and #2; `docs/plan.md` §12): seventeen read tools and three proposal tools, every tool the ICICLE demonstration uses. Amos's take of the demonstration with Claude Desktop went well (done 2026-11-25; Armature's `HISTORY.md`, that entry). `@armature/client` and `@armature/types` are pinned at Armature `7a8e48c`; `HUB_REVISION` is `2026-11-20`. This repo is on the shared practice since PR #3, and `check-sync.sh armature-mcp` reports `ok`; a new session passed the migration's in-use check on 2026-12-16, recorded on `armature-practice` GitHub issue #2 and in its PR #8.
