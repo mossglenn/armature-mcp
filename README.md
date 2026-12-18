@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant (Claude Desktop, Claude Code, any MCP client) ask an [Armature](https://github.com/mossglenn/armature) hub about a learning design: what it holds, why each decision was made, what a change would touch. It is a client of the hub like any other tool: it reads `/api/v1` through `@armature/client` and never touches the store.
 
-**Status: M4** (2026-11-21). Seventeen read tools (the hub, its schema and branches, records and their history, and the hub's design intelligence), and, when writes are on, three proposal tools that open a proposal branch and file notes and findings on it as an agent acting for the person. That is every tool the ICICLE demonstration uses. Next: M2 (export, resources, prompts) and M3 (the evaluation). The plan, with every decision and its reason, is [docs/plan.md](docs/plan.md).
+**Status: M4** (2026-11-21). Seventeen read tools (the hub, its schema and branches, records and their history, and the hub's design intelligence), and, when writes are on, three proposal tools that open a proposal branch and file notes and findings on it as an agent acting for the person. That is every tool the ICICLE demonstration uses. Next: M2 (export, resources, prompts; [GitHub issue #5](https://github.com/mossglenn/armature-mcp/issues/5)) and M3 (the evaluation; [GitHub issue #4](https://github.com/mossglenn/armature-mcp/issues/4)); the work still to do is tracked in [this repository's issues](https://github.com/mossglenn/armature-mcp/issues). The plan, with every decision and its reason, is [docs/plan.md](docs/plan.md).
 
 ## Running it
 
