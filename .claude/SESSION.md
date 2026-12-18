@@ -12,7 +12,7 @@ The state file (`practice.md` § Sessions): what a session needs today. The log 
 2. → GitHub issue #5: M2, export, resources and prompts.
 3. → GitHub issue #6: a contract test against a real workspace hub.
 4. → GitHub issue #7, a question (Active Decisions): whether M5 is scheduled.
-5. **The `armature://workspace/…` links,** the second client of Armature's GitHub issue #176, when wanted.
+5. → GitHub issue #12, waiting: the `armature://` links, the second client of Armature's GitHub issue #176, when wanted.
 6. → GitHub issue #8: a linter in the `check` job.
 7. → GitHub issue #10, waiting: `propose_decision`, once Armature's ADR-0093 is accepted (Proposed on 2026-12-17).
 
