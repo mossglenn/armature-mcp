@@ -1,6 +1,7 @@
 # armature-mcp's checks.
 #
-#   check     Type-check, build, and the tests that need no hub: the tools
+#   check     ESLint (eslint.config.mjs), type-check, build, and the tests
+#             that need no hub: the tools
 #             through the protocol against a fake hub, the configuration, and
 #             the built server over stdio.
 #   contract  The same tests against a real hub: TerminusDB as a service, and
@@ -29,6 +30,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
       - run: pnpm run typecheck
       - run: pnpm run build
       - run: pnpm test

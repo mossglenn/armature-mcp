@@ -122,6 +122,7 @@ A host asks the person before it runs a tool that writes; each write tool's desc
 ## Development
 
 ```sh
+pnpm run lint                                  # ESLint; no formatter
 pnpm run typecheck
 pnpm run build
 pnpm test                                      # unit tests, and the built server over stdio

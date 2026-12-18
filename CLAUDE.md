@@ -18,7 +18,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 ## The repo
 
 - `mossglenn/armature-mcp` on GitHub, public, MIT, created 2026-11-21, cloned at `~/Dev/armature-mcp`.
-- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 18). Code, tests and Armature cite these sections by number: never renumber them.
+- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 19). Code, tests and Armature cite these sections by number: never renumber them.
 - Read at the start: nothing else.
 
 ## Repository map
@@ -28,14 +28,15 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `src/tools/`: `hub.ts` (orientation, §4.1), `records.ts` (§4.2), `intelligence.ts` (§4.3), `proposals.ts` (§4.5, writes), `format.ts` (how the summaries say things); each but `format.ts` with its reasons at its top.
 - `test/`: `helpers.ts` (the SDK's client over an in-memory pair, and a fake hub); `server`, `tools` and `proposals` against the fake hub; `config` the environment's parsing; `stdio` the built server; `contract` against a real hub.
 - `docs/plan.md`: the design and what building decided (The repo, above).
+- `eslint.config.mjs`: the linter's rules and their reasons (`docs/plan.md` §13, question 18).
 - `dist/`: the built `armature-mcp.mjs`, ignored by git.
 - `.github/`: `workflows/ci.yml` (CI) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
 - `.claude/`: `SESSION.md`, `HISTORY.md`, and the skill's link (Where this repo's instructions live).
 
 ## Build and test
 
-- pnpm 10.28.0; Node 22 or later (22 in CI); TypeScript 5.9.3, esbuild 0.25.12, Vitest 4.0.8; `@modelcontextprotocol/server` 2.4.0 with Zod 4.3.6, and `@modelcontextprotocol/client` 2.4.0 for the tests. No linter or formatter is configured: never run Prettier or any other over the files. The build is not committed, so there is no drift check.
-- `pnpm install`; `pnpm run build` writes `dist/armature-mcp.mjs`; `pnpm run typecheck`; `pnpm test` runs everything that needs no hub. `stdio.test.ts` needs the build first and is skipped without it.
+- pnpm 10.28.0; Node 22 or later (22 in CI); TypeScript 5.9.3, esbuild 0.25.12, Vitest 4.0.8; `@modelcontextprotocol/server` 2.4.0 with Zod 4.3.6, and `@modelcontextprotocol/client` 2.4.0 for the tests; ESLint 10.17.0 with typescript-eslint 8.72.1. No formatter is configured: never run Prettier or any other over the files. The build is not committed, so there is no drift check.
+- `pnpm install`; `pnpm run lint`; `pnpm run build` writes `dist/armature-mcp.mjs`; `pnpm run typecheck`; `pnpm test` runs everything that needs no hub. `stdio.test.ts` needs the build first and is skipped without it.
 - The pin: `@armature/client` and `@armature/types` at Armature `7a8e48c` (client revision 2026-11-21). `HUB_REVISION`, `2026-11-20` (`src/server.ts`), is the oldest revision with every route the server calls; a capability the hub lacks removes its tools at start (`GET /discover`, `docs/plan.md` §8) rather than requiring a newer revision. It moves, with the pin in the same commit, only when a tool comes to require a newer route; the pin may move alone.
 - Real-hub tests: database `armature_mcp_contract`, the hub on port 3199, both started from Armature as `README.md` § Development says. Run them as `ARMATURE_HUB_URL=http://localhost:3199 pnpm test`; without that variable, `contract.test.ts` and the hub case of `stdio.test.ts` are skipped.
 - **Claude Desktop on this Mac runs this checkout's build:** its `armature` server is `dist/armature-mcp.mjs` here, with writes on and Node by absolute path (set up 2026-11-22 for the demonstration; Armature's `docs/icicle-demo-script.md`). A build made on a branch is what the next take runs: rebuild from `main` before one.
@@ -43,7 +44,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 
 ## CI
 
-`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
+`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (ESLint, typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
 
 ## Branches and commits
 
