@@ -352,3 +352,10 @@ Each with the options and the recommendation the plan above is written to.
     - (c) The agent makes it, with writes widened for the demonstration.
 
     *Decided 2026-11-21: (a).* Built the same day in Armature (`scripts/demo_change.js`); (c) would undo question 4's line between annotating and designing, which beat 4's closing line depends on.
+
+18. **Which linter `check` runs** (GitHub issue #8; the shared practice lists lint first in every repository's `check` job).
+    - (a) ESLint with typescript-eslint's `recommended` and four rules that read the types: `no-floating-promises`, `no-misused-promises`, `await-thenable`, `switch-exhaustiveness-check`. This is the set armature-lint chose (its `docs/plan.md` §2, decision 20).
+    - (b) The whole type-checked set, `recommendedTypeChecked`.
+    - (c) Biome or oxlint.
+
+    *Taken 2026-12-17: (a),* by Claude following armature-lint's decision, and open to overrule (`eslint.config.mjs`). Every tool handler is async and calls the hub, and the proposal tools write: a promise not awaited there loses its error, or answers before the write is done, and only a rule that reads the types sees that. Tried over `src/` and `test/` that day, (a) flagged nothing and `recommended` alone nothing. (b) flagged 44, none a defect: 23 `as` casts it called unnecessary; 19 `String()` or template uses of the hub's fields (an `@id`, a label, a course), which the server reads as `unknown` and the hub sends as strings; and 2 fake-hub handlers in the tests marked `async` without an `await`. (c) was not tried here: armature-lint found Biome noisy, oxlint near silent, and either a second toolchain beside the ESLint that Armature, CoQui, Quiver and armature-lint run.
