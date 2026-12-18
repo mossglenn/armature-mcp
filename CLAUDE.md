@@ -55,7 +55,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `README.md`: its status line when a milestone is built; Configuration, the tools tables and Proposals when a tool, argument or variable changes; Development when a test needs another hub or writes something new.
 - `docs/plan.md`: §4 a tool or argument, §5 the answer form, §8 discovery or the instructions, §12 a milestone's *Built* note, §13 a decision; a building choice as a dated note where the design describes it.
 - `.github/workflows/ci.yml`'s header when a job changes.
-- In Armature, by an Armature pull request (as its PRs #198 and #214 did): `docs/demo-coverage.md` when a tool changes status; `docs/icicle-demo-script.md` when a tool a beat uses changes; `README.md`, `docs/development-plan.md` §2 and `docs/mcp-server-plan.md`'s summary when the server's status changes.
+- In Armature, by an Armature pull request: `docs/icicle-demo-script.md` when a tool a beat uses changes. Nothing else there: Armature keeps no status for a tool with its own repo (Armature's PR #312), so where this server stands is this repo's `README.md` status line, `.claude/SESSION.md` and its GitHub issues.
 
 ## Sessions
 
