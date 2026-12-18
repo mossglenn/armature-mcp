@@ -13,8 +13,8 @@ The state file (`practice.md` § Sessions): what a session needs today. The log 
 3. → GitHub issue #6: a contract test against a real workspace hub.
 4. → GitHub issue #7, a question (Active Decisions): whether M5 is scheduled.
 5. **The `armature://workspace/…` links,** the second client of Armature's GitHub issue #176, when wanted.
-6. **Moving the pin,** when a tool needs a newer route: read Armature's `docs/client-changes.md` since revision 2026-11-21 (the pin's), and move `HUB_REVISION` only if a tool cannot run without the new route (`CLAUDE.md`, Build and test).
-7. → GitHub issue #8: a linter in the `check` job.
+6. → GitHub issue #8: a linter in the `check` job.
+7. → GitHub issue #10, waiting: `propose_decision`, once Armature's ADR-0093 is accepted (Proposed on 2026-12-17).
 
 ## Active Decisions
 
@@ -29,4 +29,5 @@ None.
 
 **First:** Amos's choice among GitHub issues #4 to #8 (What's Next).
 
-- Armature's `SESSION.md` item 13 still holds this repo's state; it becomes a pointer to this file at Armature's step of the migration.
+- **The work to do is this repo's GitHub issues;** What's Next points to them by number. Armature keeps no status for this server (its PR #312; its `SESSION.md` item 13 is a pointer here).
+- **Moving the pin,** when a tool needs a newer route: read Armature's `docs/client-changes.md` since revision 2026-11-21 (the pin's), and move `HUB_REVISION` only if a tool cannot run without the new route (`CLAUDE.md`, Build and test; `hub-client.md`, The pin).
