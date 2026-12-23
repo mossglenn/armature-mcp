@@ -55,6 +55,9 @@ describe('where a read goes, and the commit it names', () => {
     expect(summary(result).split('\n')[0]).toBe(`LearningObjective/o1 on review at commit ${HEAD}: Check a website`);
     expect(summary(result)).toContain('bloomsLevel: Apply');
     expect(result.structuredContent).toMatchObject({ record: doc, commit: HEAD, revision: '2026-11-20' });
+    // A host that shows the model only the structured content still shows it the summary (plan §5, 2026-12-23).
+    expect((result.structuredContent as { serverSummary: string }).serverSummary).toBe(summary(result));
+    expect(Object.keys(result.structuredContent!)[0]).toBe('serverSummary');
     await close();
   });
 
@@ -102,6 +105,7 @@ describe('records', () => {
     expect(text(result)).toContain('The hub refused (400 person_filter_refused)');
     expect(text(result)).toContain("never turned into a measure of individuals' work");
     expect(result.structuredContent).toMatchObject({ error: 'person_filter_refused', status: 400 });
+    expect((result.structuredContent as { serverSummary: string }).serverSummary).toBe(text(result));
     await close();
   });
 
@@ -198,6 +202,11 @@ describe('the size budget', () => {
     expect(data.truncated).toEqual([{ path: 'records', shown: data.records.length, total: 200 }]);
     expect(data.commit).toBeTruthy();
     expect(summary(result)).toContain(`Cut to fit: ${data.records.length} of 200 entries of records are shown.\nTo see the rest, pass a smaller count, or a filter.`);
+    // The summary's line per record stays whole in the text; in the structured content it gives up its tail, within the budget.
+    const carried = (data as unknown as { serverSummary: string }).serverSummary;
+    expect(summary(result)).toContain('AssessmentItem/item-199');
+    expect(carried).not.toContain('AssessmentItem/item-199');
+    expect(carried).toMatch(/… and \d+ more lines, each an entry of the data below\.\nCut to fit: /);
     await close();
   });
 
