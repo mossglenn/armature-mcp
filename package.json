@@ -32,7 +32,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "start": "node dist/armature-mcp.mjs"
+    "start": "node dist/armature-mcp.mjs",
+    "eval": "esbuild eval/run.ts --bundle --platform=node --format=esm --target=node22 --packages=external --outfile=dist/eval.mjs --log-level=warning && node dist/eval.mjs"
   },
   "packageManager": "pnpm@10.28.0",
   "pnpm": {
