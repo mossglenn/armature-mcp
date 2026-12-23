@@ -18,7 +18,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 ## The repo
 
 - `mossglenn/armature-mcp` on GitHub, public, MIT, created 2026-11-21, cloned at `~/Dev/armature-mcp`.
-- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 25). Code, tests and Armature cite these sections by number: never renumber them.
+- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 29). Code, tests and Armature cite these sections by number: never renumber them.
 - Read at the start: nothing else.
 
 ## Repository map
