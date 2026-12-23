@@ -129,7 +129,7 @@ export function registerIntelligenceTools(r: Registrar): void {
     {
       title: 'Trace a record',
       description:
-        "Where a record comes from and where it leads, both ways along the design's lifecycle: evidence and the need it supports, the objective the need generated, the items that assess it, their placements and assessments, and the datasets and metrics measured on them; with the notes and findings written on the records passed. Each link names the field it follows. The answer carries labels: read a note's or a relationship's rationale with get_record.",
+        "Where a record comes from and where it leads, both ways along the design's lifecycle: evidence and the need it supports, the objective the need generated, the items that assess it, their placements and assessments, and the datasets and metrics measured on them; with the notes, findings and attestations on the records passed: the reasons people recorded and the reviews of them. Use it when asked why a record is as it is. Each link names the field it follows. The answer carries labels: read a note's or a relationship's rationale with get_record.",
       inputSchema: z.object({ ...record, ...at }),
     },
     async (args, client) => {
@@ -153,7 +153,7 @@ export function registerIntelligenceTools(r: Registrar): void {
     {
       title: 'What references a record',
       description:
-        "Every record that points at this one, and through which field: the items that assess an objective, the modules that declare it, the prerequisites that rely on it, the notes written on it. Ask it before changing a record, to see what the change would reach, including in other modules.",
+        "Every record that points at this one, and through which field: the items that assess an objective, the modules that declare it, the prerequisites that rely on it, the notes written on it. Ask it before changing a record, to see what the change would reach, including in other modules. The answer carries labels: a prerequisite's or a note's reason for relying on the record is in its rationale, so read each with get_record before saying what a change would break.",
       inputSchema: z.object({ ...record, ...at }),
     },
     async (args, client) => {
