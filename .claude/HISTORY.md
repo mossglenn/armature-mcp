@@ -1,5 +1,7 @@
 # The MCP server: the log
 
+> **The archive, from 2026-12-22.** The entries below, through 2026-12-17, stay here, and every citation of "HISTORY.md, <date>" still finds its entry. Each later session's entry is a file of its own in `.claude/history/` (its `README.md` says how they are named and read), so that sessions running in parallel, each in its own Orca worktree, never close into the same lines of one file (armature-practice's `update-session.md`, step 3). Nothing is added below this banner.
+
 One entry per session, newest first, never trimmed (`practice.md` § Sessions). Read only when `SESSION.md` points here, or when no decision record or document says why something is as it is.
 
 ## 2026-12-17 (status kept here, not in Armature; ESLint in check; PRs #11 and #13)
