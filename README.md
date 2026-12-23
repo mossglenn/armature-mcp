@@ -131,6 +131,16 @@ ARMATURE_HUB_URL=http://localhost:3199 pnpm test   # also against a hub with a f
 
 The contract tests expect `main` as the seed leaves it, and their last block writes a branch, so each run needs a fresh seed. Give them a database and a hub of their own, so they stay off the demonstration's: in Armature, `TERMINUS_DB=armature_mcp_contract npm run demo:reset`, then `TERMINUS_DB=armature_mcp_contract PORT=3199 HOST=127.0.0.1 node dist/server.mjs` in `app/` (after `npm run build:hub`), and `ARMATURE_HUB_URL=http://localhost:3199 pnpm test` here; reset before each run. CI's `contract` job checks out Armature at the commit `package.json` pins for `@armature/client`, seeds it and starts its hub.
 
+**The evaluation set** (`eval/`; `docs/plan.md` §9) puts twelve questions about the ICICLE seed to Claude with the built server attached, and grades each answer in code: the facts it states, the tools it called and the commit it names. It runs on this machine only, never in CI, through `claude -p` on your own sign-in, against the contract tests' hub, which it resets before every question; so start that hub as above and run nothing else against its database meanwhile:
+
+```sh
+pnpm run build
+pnpm run eval                                  # every question, on Sonnet 5.5
+pnpm run eval -- --only 2,9 --model claude-haiku-5-5
+```
+
+Each run writes its summary to `eval/runs/` (committed) and its transcripts to `.eval/` (not). `ARMATURE_DIR` names the Armature checkout whose `demo:reset` and `demo:change` it calls, `~/Dev/armature` by default.
+
 The server asks the hub for API revision `HUB_REVISION` (`src/server.ts`), the oldest that has every route it calls, so a hub one revision behind still answers. Raise it only when a tool needs a newer route, and move the Armature pin with it.
 
 ## License
