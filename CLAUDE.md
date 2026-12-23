@@ -6,7 +6,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 
 - **Shared rules** for every Armature repo: imported at the end of this section, from `armature-practice` (private).
 - **Rules for a repo that uses a hub:** imported after them, `armature-practice/claude/modules/hub-client.md`.
-- **Issues:** the `github-issues` skill, linked into `.claude/skills/` by `armature-practice/scripts/link-skill.sh`.
+- **Issues:** the `github-issues` skill, one personal link (`~/.claude/skills/github-issues`) made once per machine by `armature-practice/scripts/link-skill.sh`.
 - **State and log:** `.claude/SESSION.md` and `.claude/HISTORY.md`, kept as the shared rules' Sessions section says; the close is `armature-practice/claude/update-session.md`.
 - **Tooling facts** about this Mac, `git`, `gh`, auto mode and Claude Code: `armature-practice/claude/tooling.md`, read before scripting `git`, `gh` or shell work.
 - **If `~/Dev/armature-practice` is missing** on this machine, the imports and the close load nothing and say nothing: say so before any work.
@@ -30,8 +30,10 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `docs/plan.md`: the design and what building decided (The repo, above).
 - `eslint.config.mjs`: the linter's rules and their reasons (`docs/plan.md` §13, question 18).
 - `dist/`: the built `armature-mcp.mjs`, ignored by git.
+- `scripts/`: `worktree-setup.sh` (a new Orca worktree's install and build, run by `orca.yaml`) and `session-preflight.sh` (the start check, run by `.claude/settings.json`); each with its reasons at its top and a `--self-test`, both run in CI.
+- `orca.yaml`: Orca's setup for a new worktree (`armature-practice/claude/tooling.md`, § Orca).
 - `.github/`: `workflows/ci.yml` (CI) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
-- `.claude/`: `SESSION.md`, `HISTORY.md`, and the skill's link (Where this repo's instructions live).
+- `.claude/`: `SESSION.md`, `HISTORY.md`, and `settings.json`, the start check's hook.
 
 ## Build and test
 
@@ -39,16 +41,17 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `pnpm install`; `pnpm run lint`; `pnpm run build` writes `dist/armature-mcp.mjs`; `pnpm run typecheck`; `pnpm test` runs everything that needs no hub. `stdio.test.ts` needs the build first and is skipped without it.
 - The pin: `@armature/client` and `@armature/types` at Armature `7a8e48c` (client revision 2026-11-21). `HUB_REVISION`, `2026-11-20` (`src/server.ts`), is the oldest revision with every route the server calls; a capability the hub lacks removes its tools at start (`GET /discover`, `docs/plan.md` §8) rather than requiring a newer revision. It moves, with the pin in the same commit, only when a tool comes to require a newer route; the pin may move alone.
 - Real-hub tests: database `armature_mcp_contract`, the hub on port 3199, both started from Armature as `README.md` § Development says. Run them as `ARMATURE_HUB_URL=http://localhost:3199 pnpm test`; without that variable, `contract.test.ts` and the hub case of `stdio.test.ts` are skipped.
-- **Claude Desktop on this Mac runs this checkout's build:** its `armature` server is `dist/armature-mcp.mjs` here, with writes on and Node by absolute path (set up 2026-11-22 for the demonstration; Armature's `docs/icicle-demo-script.md`). A build made on a branch is what the next take runs: rebuild from `main` before one.
+- **Claude Desktop on this Mac runs the primary checkout's build:** its `armature` server is `~/Dev/armature-mcp/dist/armature-mcp.mjs`, with writes on and Node by absolute path (set up 2026-11-22 for the demonstration; Armature's `docs/icicle-demo-script.md`). A build made on a branch is what the next take runs: rebuild from `main` before one. A worktree's build is its own, so worktree setup refuses the primary checkout.
+- **A new Orca worktree** is installed and built by its setup (`orca.yaml`, `scripts/worktree-setup.sh`); the start check (`scripts/session-preflight.sh`) reports one whose setup did not run. The contract tests' database and port are one for every worktree: one run at a time.
 - **Reset before every run,** with `TERMINUS_DB=armature_mcp_contract npm run demo:reset` in Armature, not `hub-client.md`'s recreate, which loads the main seed: the suite reads the ICICLE seed, expects `main` as that seed leaves it, and its last block opens a branch, whose Owner grant lands on `main`.
 
 ## CI
 
-`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (ESLint, typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
+`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (the two scripts' self-tests, ESLint, typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
 
 ## Branches and commits
 
-- Branches: `m<n>/<topic>` for a milestone of `docs/plan.md` §12 (`m4/proposals`), `docs/<topic>` for documents and instructions.
+- Branches: `m<n>/<topic>` for a milestone of `docs/plan.md` §12 (`m4/proposals`); otherwise the type of the commits it holds, `docs/<topic>` for documents and instructions, `ci/`, `chore/`, `fix/`, `test/` or `feat/` for the rest. `scripts/session-preflight.sh` checks the name.
 - Commit scopes: none so far; `feat`, `fix`, `test`, `docs`, `chore` and `ci` are written without one. `docs` takes one scope only, `docs(.claude)`, the session close's commit.
 
 ## Documents that follow a change
