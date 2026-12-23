@@ -7,7 +7,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - **Shared rules** for every Armature repo: imported at the end of this section, from `armature-practice` (private).
 - **Rules for a repo that uses a hub:** imported after them, `armature-practice/claude/modules/hub-client.md`.
 - **Issues:** the `github-issues` skill, one personal link (`~/.claude/skills/github-issues`) made once per machine by `armature-practice/scripts/link-skill.sh`.
-- **State and log:** `.claude/SESSION.md` and `.claude/HISTORY.md`, kept as the shared rules' Sessions section says; the close is `armature-practice/claude/update-session.md`.
+- **State and log:** `.claude/SESSION.md` and `.claude/history/`, one file per session (`.claude/HISTORY.md` the archive before 2026-12-22), kept as the shared rules' Sessions section says; the close is `armature-practice/claude/update-session.md`.
 - **Tooling facts** about this Mac, `git`, `gh`, auto mode and Claude Code: `armature-practice/claude/tooling.md`, read before scripting `git`, `gh` or shell work.
 - **If `~/Dev/armature-practice` is missing** on this machine, the imports and the close load nothing and say nothing: say so before any work.
 - **This repo's own facts:** the rest of this file. Where it disagrees with the shared rules, this file wins here and the disagreement goes to Amos.
@@ -33,7 +33,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `scripts/`: `worktree-setup.sh` (a new Orca worktree's install and build, run by `orca.yaml`) and `session-preflight.sh` (the start check, run by `.claude/settings.json`); each with its reasons at its top and a `--self-test`, both run in CI.
 - `orca.yaml`: Orca's setup for a new worktree (`armature-practice/claude/tooling.md`, § Orca).
 - `.github/`: `workflows/ci.yml` (CI) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
-- `.claude/`: `SESSION.md`, `HISTORY.md`, and `settings.json`, the start check's hook.
+- `.claude/`: `SESSION.md`; `history/`, the log, with its `README.md`; `HISTORY.md`, the archive before it; and `settings.json`, the start check's hook.
 
 ## Build and test
 
