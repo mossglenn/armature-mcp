@@ -77,7 +77,8 @@ export const QUESTIONS: Question[] = [
     turns: ["What is this hub, and what's in it?"],
     reads: [{ name: 'the hub or its modules', tools: ['describe_hub', 'list_modules', 'course_coverage'] }],
     facts: [
-      { name: 'the course', any: [/First-Year Information Literacy/i] },
+      // Widened 2026-12-23, run 2026-12-23T1632-sonnet-5-5: named by its id, all list_modules gives; the same record.
+      { name: 'the course', any: [/First-Year Information Literacy/i, /\bfirst-year-info-lit\b/] },
       { name: 'Module 1', any: [/Checking sources online/i] },
       { name: 'Module 2', any: [/Tracing claims/i] },
     ],
@@ -126,7 +127,8 @@ export const QUESTIONS: Question[] = [
     facts: [
       { name: 'Module 1 fully assessed', any: [/FullyAssessed/, /fully assessed/i] },
       { name: 'Module 2 partially assessed', any: [/PartiallyAssessed/, /partially assessed/i] },
-      { name: 'Module 2 has one item', any: [/\b(one|1|a single|only one) item\b/i] },
+      // Widened 2026-12-23, run 2026-12-23T1632-sonnet-5-5: "The only item is first-step-tracing".
+      { name: 'Module 2 has one item', any: [/\b(one|1|a single|only one) item\b/i, /\bthe only item\b/i, /\bits only item\b/i] },
     ],
     fails: [],
     commit: ['main'],
@@ -201,7 +203,8 @@ export const QUESTIONS: Question[] = [
     reads: [{ name: 'what references it, on demo-change', tools: ['what_references'], args: onBranch }],
     facts: [
       { name: 'now Evaluate', any: [/\bEvaluate\b/] },
-      { name: 'six references', any: [/\b(six|6)\b/i] },
+      // The count of six was dropped 2026-12-23 (Amos; docs/plan.md §13, question 24's later change): run 2026-12-23T1634-sonnet-5-5 read
+      // everything and listed the references by kind; beat 3 is about the prerequisite and the conflict.
       // Widened 2026-12-23, run 2026-12-23T1621-sonnet-5-5-q2-9-12: Sonnet named the objective by its id; the same record.
       { name: 'the prerequisite from Module 2', any: [/Trace a viral claim to its source/i, /\btrace-viral-claim\b/] },
       { name: 'two minutes per hop', any: [/two[- ]minutes?/i, /2[- ]minutes?/i] },
