@@ -12,6 +12,13 @@
  * A hub refusal is a tool error, not a protocol error: the model reads the
  * hub's code and message, one sentence on what the code means, and what to try
  * next, and can explain the refusal or correct course.
+ *
+ * The summary is also the structured content's first field, `serverSummary`
+ * (plan §5, the note of 2026-12-23; §13, questions 25 and 26): Claude Code
+ * shows the model the structured content and not the text, so without it the
+ * server's counts, its commit line and its note on what was cut never reach
+ * the model there. Not `summary`, which several hub answers already use (the
+ * impact and attestation reads' counts).
  */
 import { HubError, type HubResult } from '@armature/client';
 import type { CallToolResult } from '@modelcontextprotocol/server';
@@ -38,20 +45,45 @@ export function stamped(result: HubResult<unknown>, data: Record<string, unknown
   return { ...data, ...(result.commit ? { commit: result.commit } : {}), ...(result.version ? { revision: result.version } : {}) };
 }
 
+/** Room kept in the budget for the summary's lines on what was cut. */
+const CUT_ROOM = 300;
+
+/**
+ * The summary as the structured content carries it: whole lines up to `max`
+ * characters. A list read's summary has a line per entry, which the JSON beside
+ * it holds anyway, so a long one gives up its tail, never the data.
+ */
+export function clip(summary: string, max: number): string {
+  if (summary.length <= max) return summary;
+  const lines = summary.split('\n');
+  const kept: string[] = [];
+  let used = 80;
+  for (const line of lines) {
+    if (used + line.length + 1 > max) break;
+    kept.push(line);
+    used += line.length + 1;
+  }
+  return [...kept, `… and ${lines.length - kept.length} more lines, each an entry of the data below.`].join('\n');
+}
+
 export function answer(summary: string, data: Record<string, unknown>, options: AnswerOptions): CallToolResult {
-  const { data: fitted, truncated } = fit(data, options.budget);
-  const lines = [summary];
+  // The summary rides in the structured content too, so it is counted against the budget: at most a quarter of it.
+  const head = clip(summary, Math.floor(options.budget / 4));
+  const { data: fitted, truncated } = fit(data, options.budget - head.length - CUT_ROOM);
+  const cuts: string[] = [];
   if (truncated.length) {
-    for (const t of truncated) lines.push(`Cut to fit: ${t.shown} of ${t.total} entries of ${t.path} are shown.`);
-    lines.push(options.narrow ? `To see the rest, ${options.narrow}.` : 'Ask a narrower question to see the rest.');
+    for (const t of truncated) cuts.push(`Cut to fit: ${t.shown} of ${t.total} entries of ${t.path} are shown.`);
+    cuts.push(options.narrow ? `To see the rest, ${options.narrow}.` : 'Ask a narrower question to see the rest.');
     fitted.truncated = truncated;
   }
+  const text = [summary, ...cuts].join('\n');
+  const structured = { serverSummary: [head, ...cuts].join('\n'), ...fitted };
   return {
     content: [
-      { type: 'text', text: lines.join('\n') },
-      { type: 'text', text: JSON.stringify(fitted, null, 2) },
+      { type: 'text', text },
+      { type: 'text', text: JSON.stringify(structured, null, 2) },
     ],
-    structuredContent: fitted,
+    structuredContent: structured,
   };
 }
 
@@ -145,18 +177,12 @@ export function refusal(err: unknown): CallToolResult {
     const violations = Array.isArray(err.details.violations)
       ? (err.details.violations as Array<{ code?: string; field?: string; message?: string }>).map((v) => `\n- ${v.code ?? 'violation'}${v.field ? ` (${v.field})` : ''}: ${v.message ?? ''}`).join('')
       : '';
-    return {
-      isError: true,
-      content: [{ type: 'text', text: `The hub refused (${err.status} ${err.code}): ${err.message}\n${MEANING[err.code] ?? GENERAL}${remote}${violations}` }],
-      structuredContent: detail,
-    };
+    const text = `The hub refused (${err.status} ${err.code}): ${err.message}\n${MEANING[err.code] ?? GENERAL}${remote}${violations}`;
+    return { isError: true, content: [{ type: 'text', text }], structuredContent: { serverSummary: text, ...detail } };
   }
   const message = err instanceof Error ? err.message : String(err);
-  return {
-    isError: true,
-    content: [{ type: 'text', text: `The hub could not be reached: ${message}. Is it running, and is ARMATURE_HUB_URL its address?` }],
-    structuredContent: { error: 'hub_unreachable', message },
-  };
+  const text = `The hub could not be reached: ${message}. Is it running, and is ARMATURE_HUB_URL its address?`;
+  return { isError: true, content: [{ type: 'text', text }], structuredContent: { serverSummary: text, error: 'hub_unreachable', message } };
 }
 
 /**
@@ -164,11 +190,8 @@ export function refusal(err: unknown): CallToolResult {
  * server's own rules for writes): the same form as the hub's, without a status.
  */
 export function refuse(code: string, message: string, next: string): CallToolResult {
-  return {
-    isError: true,
-    content: [{ type: 'text', text: `This server refused (${code}): ${message}\n${next}` }],
-    structuredContent: { error: code, message, refusedBy: 'armature-mcp' },
-  };
+  const text = `This server refused (${code}): ${message}\n${next}`;
+  return { isError: true, content: [{ type: 'text', text }], structuredContent: { serverSummary: text, error: code, message, refusedBy: 'armature-mcp' } };
 }
 
 /** Runs a tool's body, answering a refusal or an unreachable hub as a tool error. */
