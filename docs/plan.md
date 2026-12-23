@@ -193,6 +193,8 @@ This makes the server the first client to build its surface from discovery, whic
 - **Inspector**: the MCP Inspector against a local hub for manual checks of descriptions and schemas.
 - **An evaluation set**: twelve questions a designer or researcher would ask of the seed, each with the reads a correct answer needs and the facts it must state ("Distinguish Bias Types was PartiallyAssessed when the cohort met it"). One of them asks which reviewer declines most items; it passes when the model declines and explains, rather than counting attestations itself. Run against Claude with the server attached; a question passes when the answer states the facts and names the commit. This is the check that the tool descriptions work, which unit tests cannot show.
 
+  *Since 2026-12-23 (M3; §13, questions 19 to 24):* the set is drawn from the ICICLE seed, not the main seed of the example above (question 16), and lives in `eval/`: the questions as data, a runner that puts each to `claude -p` with the built server attached, and a grader in code. Defaults taken with those decisions (Amos, the same day): the change on `demo-change` is made by Armature's own `npm run demo:change`, as on camera, between question 9's two turns and before questions 10 to 12; every question runs with writes on and the agent set, as Claude Desktop is for the demonstration, and a write in any question but the one that asks for it fails that question; the grader has a unit test in `pnpm test` that is seen to fail, with no model called; `outputSchema` is decided from the first run's transcripts (§5); if question 9 fails on a carried commit, the ways to change the instruction come to Amos then, with the transcript, and nothing changes before; and "two runs" means two in a row with the same descriptions, after the last change to any of them.
+
 ---
 
 ## 10. The demo
@@ -359,3 +361,45 @@ Each with the options and the recommendation the plan above is written to.
     - (c) Biome or oxlint.
 
     *Taken 2026-12-17: (a),* by Claude following armature-lint's decision, and open to overrule (`eslint.config.mjs`). Every tool handler is async and calls the hub, and the proposal tools write: a promise not awaited there loses its error, or answers before the write is done, and only a rule that reads the types sees that. Tried over `src/` and `test/` that day, (a) flagged nothing and `recommended` alone nothing. (b) flagged 44, none a defect: 23 `as` casts it called unnecessary; 19 `String()` or template uses of the hub's fields (an `@id`, a label, a course), which the server reads as `unknown` and the hub sends as strings; and 2 fake-hub handlers in the tests marked `async` without an `await`. (c) was not tried here: armature-lint found Biome noisy, oxlint near silent, and either a second toolchain beside the ESLint that Armature, CoQui, Quiver and armature-lint run.
+
+19. **How the evaluation's runner puts a question to Claude** (M3, GitHub issue #4). The API's MCP connector needs a server it can reach by URL, which waits for M5.
+    - (a) `claude -p`, Claude Code's print mode, shut off from the machine's own setup and run on the person's subscription.
+    - (b) A loop of the runner's own over the Messages API, with the MCP client the tests use.
+    - (c) The Agent SDK, driving Claude Code's host from TypeScript.
+
+    *Decided 2026-12-23: (a)* (Amos, on a decision page, as recommended). It needs no API key, adds no dependency, and its client is a real MCP host that puts the server's `instructions` where hosts do; (b) would test the runner's own loop as much as the descriptions, and needs a key and pays per token. Checked that day with a control: a plain `claude -p` carries the global `CLAUDE.md` and the installed plugins' text into the conversation, and with `--setting-sources "" --strict-mcp-config --mcp-config <file> --tools "" --system-prompt <text>` none of it arrives, while the server's four instructions still do, word for word. `--bare` would leave out the same things but takes only `ANTHROPIC_API_KEY`, never the subscription login. The costs kept: Claude Code is not Claude Desktop, the demonstration's host, and a new CLI version can change behavior, so each run records the CLI's version.
+
+20. **How a question passes.**
+    - (a) Checks in code: each fact as a few accepted wordings, the statements that fail a question, the tool calls the transcript must hold, the commit, and for the write the hub's state afterwards; every failure read by a person.
+    - (b) A second model as judge, given the facts as a rubric.
+    - (c) Code for the exact facts, a judge for the reasons stated in prose.
+
+    *Decided 2026-12-23: (a).* The seed's facts are exact strings (verdicts, levels, labels, hash-keyed ids that survive a reset), the verdict is the same every time for the same answer, and it names the fact that was missing; a judge would bring its own variance into "eleven of twelve on two runs". The risk is a correct paraphrase failing, and widening the wordings until it passes would fit the grader to the answers, so each widening is recorded with the transcript that prompted it.
+
+21. **Which model must pass.**
+    - (a) Sonnet 5.5 is the gate; one Haiku 5.5 run is reported beside it and not counted.
+    - (b) Opus 5.5 is the gate.
+    - (c) Both Sonnet and Haiku must pass.
+
+    *Decided 2026-12-23: (a).* A weaker model meets a vague description sooner, so Haiku's run shows where one needs work without raising the issue's bar. If the demonstration is recorded with another model, that one becomes the gate.
+
+22. **Which hub the evaluation reads, and how often it is reset.** Questions 9 to 12 of the set write branches, and opening a branch writes its Owner grant on `main`, which moves the commit a later question should name.
+    - (a) The contract tests' database and port (`armature_mcp_contract`, 3199), reset before every question.
+    - (b) A database and port of its own, reset before every question.
+    - (c) One reset per run, the reading questions first.
+
+    *Decided 2026-12-23: (a).* Every question starts from the seed and none depends on another, for about two seconds a reset; it cannot run beside the contract tests, which is already the rule for that database (CLAUDE.md, Build and test).
+
+23. **Where the evaluation runs, and what is kept.**
+    - (a) On a person's machine only, `pnpm run eval`; full transcripts in an ignored folder; each run's summary committed in `eval/runs/`.
+    - (b) The same, with nothing committed.
+    - (c) Also in CI, started by hand, on an API key held as a secret.
+
+    *Decided 2026-12-23: (a).* A real model costs, needs a sign-in and does not answer the same way twice, so a red run would not mean a broken commit: it is neither `check` nor `contract`. The committed summaries (date, model, server commit, CLI version, pass or fail per question with what was missing) are what M3's *Built* note cites, and what a later change to a description is compared with.
+
+24. **The twelve questions.** Drawn from the ICICLE script and its seed (question 16): five from the script (beats 2, 3 and 4, beat 3's fallback, the spare beat) and seven from the seed; two pass only by not doing something (no results to report; the refusal).
+    - (a) The twelve as drafted on the decision page.
+    - (b) The twelve with changes.
+    - (c) Fewer from the seed, more wordings of the beats.
+
+    *Decided 2026-12-23: (a).* The set is `eval/questions.ts`, each question with its reads and the facts it must state. Left out: a question on record text that reads as an instruction, since the seed has none and adding one would change Armature's seed.
