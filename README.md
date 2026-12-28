@@ -4,6 +4,12 @@ An [MCP](https://modelcontextprotocol.io) server that lets an AI assistant (Clau
 
 **Status: M4 and M3's evaluation** (2026-12-23). Seventeen read tools (the hub, its schema and branches, records and their history, and the hub's design intelligence), and, when writes are on, three proposal tools that open a proposal branch and file notes and findings on it as an agent acting for the person. That is every tool the ICICLE demonstration uses. Twelve questions about the ICICLE seed, put to Claude with the server attached, pass on two runs in a row (`eval/`; [GitHub issue #4](https://github.com/mossglenn/armature-mcp/issues/4)). Next: M2 (export, resources, prompts; [GitHub issue #5](https://github.com/mossglenn/armature-mcp/issues/5)); the work still to do is tracked in [this repository's issues](https://github.com/mossglenn/armature-mcp/issues). The plan, with every decision and its reason, is [docs/plan.md](docs/plan.md).
 
+## Which Armature it works with
+
+Armature MCP 0.3.0 works with **Armature 0.3.0 or later, before 0.4.0**, and with Armature Desktop the same. Armature 0.4.0 is planned as a breaking release, and from a breaking release a hub refuses the API revision this server asks for, so a later version of this server is needed then.
+
+The server decides by API revision, not by release number, as every Armature tool does: it asks for revision `2026-11-20` and reads which revisions the hub serves. When the two do not fit, `describe_hub`, every refusal of the revision and the line the server writes to standard error at start say which to update, the hub or the server, and `describe_hub` gives the hub's release beside the server's own version.
+
 ## Running it
 
 Needs Node 22 or later, pnpm 10 (`corepack enable` gives it), and an Armature hub to talk to.
@@ -73,7 +79,7 @@ Every read takes `branch` or `ref` (a commit id), not both, and reads `ARMATURE_
 
 | Tool | Reads | Answers |
 | --- | --- | --- |
-| `describe_hub` | `GET /discover` | The instance, its role, the revisions it serves, how it identifies callers, its capabilities; and how this server reads |
+| `describe_hub` | `GET /discover` | The instance, the release it runs, its role, the revisions it serves, how it identifies callers, its capabilities; and how this server reads, with its own version and whether the two fit |
 | `describe_schema` | `GET /schema` | Every class by category with its fields, or one class in full with what each field means |
 | `list_branches` | `GET /branches` | Every branch with its latest commit, author and message |
 | `list_modules` | `GET /documents/Module` | Every module by course and sequence |
@@ -141,7 +147,7 @@ pnpm run eval -- --only 2,9 --model claude-haiku-5-5
 
 Each run writes its summary to `eval/runs/` (committed) and its transcripts to `.eval/` (not). `ARMATURE_DIR` names the Armature checkout whose `demo:reset` and `demo:change` it calls, `~/Dev/armature` by default.
 
-The server asks the hub for API revision `HUB_REVISION` (`src/server.ts`), the oldest that has every route it calls, so a hub one revision behind still answers. Raise it only when a tool needs a newer route, and move the Armature pin with it.
+The server asks the hub for API revision `HUB_REVISION` (`src/compatibility.ts`), the oldest that has every route it calls, so a hub one revision behind still answers. Raise it only when a tool needs a newer route, and move the Armature pin with it; `WORKS_WITH` beside it, and Which Armature it works with above, change with it, and when the breaking release that ends it is named again.
 
 ## License
 
