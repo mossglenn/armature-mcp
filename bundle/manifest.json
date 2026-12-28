@@ -1,0 +1,80 @@
+{
+  "manifest_version": "0.3",
+  "name": "armature-mcp",
+  "display_name": "Armature",
+  "version": "0.3.0",
+  "description": "Ask an Armature hub about a learning design: what it holds, why each decision was made, what a change would touch.",
+  "long_description": "Reads an Armature hub at a named commit: its records and their history, and the hub's design intelligence (coverage, alignment, traces, what a change would touch). With proposals on, it opens a proposal branch and files notes and findings there as an agent acting for you; a person reads them and decides. Works with Armature 0.3.0 or later, before 0.4.0, and Armature Desktop the same.",
+  "author": {
+    "name": "Amos Glenn"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mossglenn/armature-mcp"
+  },
+  "homepage": "https://github.com/mossglenn/armature-mcp",
+  "license": "MIT",
+  "keywords": ["armature", "learning design", "instructional design"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/armature-mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/armature-mcp.mjs"],
+      "env": {
+        "ARMATURE_HUB_URL": "${user_config.hub_url}",
+        "ARMATURE_USER": "${user_config.user}",
+        "ARMATURE_BRANCH": "${user_config.branch}",
+        "ARMATURE_WRITES": "${user_config.writes}",
+        "ARMATURE_AGENT": "${user_config.agent}",
+        "ARMATURE_LOCAL_TOKEN": "${user_config.local_token}"
+      }
+    }
+  },
+  "user_config": {
+    "hub_url": {
+      "type": "string",
+      "title": "Hub address",
+      "description": "The Armature hub to read: your instance's address, or http://localhost:3100 for a hub on this computer.",
+      "required": true,
+      "default": "http://localhost:3100"
+    },
+    "user": {
+      "type": "string",
+      "title": "Your identifier",
+      "description": "Who the assistant reads as: your identifier on the hub. On Armature Desktop's hub, its owner. Leave blank to read without one.",
+      "default": ""
+    },
+    "branch": {
+      "type": "string",
+      "title": "Branch",
+      "description": "The branch read when a question names none.",
+      "default": "main"
+    },
+    "writes": {
+      "type": "boolean",
+      "title": "Let the assistant propose",
+      "description": "Offer the proposal tools: the assistant may open a proposal branch and file notes and findings there, never change the design or merge. Needs your identifier and the agent.",
+      "default": false
+    },
+    "agent": {
+      "type": "string",
+      "title": "Agent",
+      "description": "The agent the assistant writes as, registered on the hub (agent:…). Used only when proposals are on.",
+      "default": "agent:armature-mcp"
+    },
+    "local_token": {
+      "type": "string",
+      "title": "Pairing key",
+      "description": "On Armature Desktop's hub only: the pairing key from the app's Pairing page.",
+      "sensitive": true,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}
