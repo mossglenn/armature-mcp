@@ -23,8 +23,14 @@ describe('configFromEnv', () => {
     expect(() => configFromEnv({ ARMATURE_HUB_URL: 'localhost:3100' })).toThrow(ConfigError);
     expect(() => configFromEnv({ ARMATURE_HUB_URL: 'not a url' })).toThrow(/not a URL/);
     expect(() => configFromEnv({ ARMATURE_AGENT: 'armature-mcp' })).toThrow(/agent:/);
-    expect(() => configFromEnv({ ARMATURE_WRITES: 'yes' })).toThrow(/on or off/);
+    expect(() => configFromEnv({ ARMATURE_WRITES: 'yes' })).toThrow(/on or off, or true or false/);
     expect(() => configFromEnv({ ARMATURE_WRITES: 'on', ARMATURE_USER: 'demo-designer@example.edu' })).toThrow(/ARMATURE_AGENT/);
     expect(() => configFromEnv({ ARMATURE_WRITES: 'on', ARMATURE_AGENT: 'agent:armature-mcp' })).toThrow(/ARMATURE_USER/);
+  });
+
+  it("takes true and false for ARMATURE_WRITES, as a Claude Desktop bundle's checkbox sends them", () => {
+    const writer = { ARMATURE_USER: 'demo-designer@example.edu', ARMATURE_AGENT: 'agent:armature-mcp' };
+    expect(configFromEnv({ ...writer, ARMATURE_WRITES: 'true' }).writes).toBe(true);
+    expect(configFromEnv({ ...writer, ARMATURE_WRITES: 'False' }).writes).toBe(false);
   });
 });

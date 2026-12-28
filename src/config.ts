@@ -6,7 +6,8 @@
  *   ARMATURE_USER        the person's externalId, sent as Armature-User (on a workspace hub, its owner)
  *   ARMATURE_AGENT       the agent's externalId (agent:…), sent as Armature-Agent on writes (M4)
  *   ARMATURE_BRANCH      the branch read when a tool names none; main by default
- *   ARMATURE_WRITES      "on" to offer the proposal tools (M4); off by default
+ *   ARMATURE_WRITES      "on" to offer the proposal tools (M4); off by default. Also true
+ *                        or false, as a Claude Desktop bundle's checkbox sends it (bundle/)
  *   ARMATURE_LOCAL_TOKEN a workspace hub's pairing key, sent as Armature-Local-Token
  */
 
@@ -36,8 +37,9 @@ export function configFromEnv(env: Record<string, string | undefined> = process.
   const agent = set(env.ARMATURE_AGENT);
   if (agent && !agent.startsWith('agent:')) throw new ConfigError(`ARMATURE_AGENT must be an agent's externalId, agent:…; it is ${agent}`);
 
-  const writes = set(env.ARMATURE_WRITES)?.toLowerCase();
-  if (writes !== undefined && writes !== 'on' && writes !== 'off') throw new ConfigError(`ARMATURE_WRITES is on or off; it is ${env.ARMATURE_WRITES}`);
+  const given = set(env.ARMATURE_WRITES)?.toLowerCase();
+  const writes = given === 'true' ? 'on' : given === 'false' ? 'off' : given;
+  if (writes !== undefined && writes !== 'on' && writes !== 'off') throw new ConfigError(`ARMATURE_WRITES is on or off, or true or false; it is ${env.ARMATURE_WRITES}`);
 
   const user = set(env.ARMATURE_USER);
   const localToken = set(env.ARMATURE_LOCAL_TOKEN);
