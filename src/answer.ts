@@ -22,6 +22,7 @@
  */
 import { HubError, type HubResult } from '@armature/client';
 import type { CallToolResult } from '@modelcontextprotocol/server';
+import { fitSentence } from './compatibility.js';
 
 /** The default budget for an answer's structured content, in characters (plan §5). */
 export const DEFAULT_BUDGET = 40_000;
@@ -153,7 +154,7 @@ const MEANING: Record<string, string> = {
   unknown_ref: 'The hub holds no branch or commit by that name. list_branches gives each branch with its latest commit; record_history gives the commits that touched a record.',
   ambiguous_ref: 'Pass branch or ref, not both.',
   bad_query: "An argument is not in the form the hub reads: a number's digits only, true or false for a yes-or-no field.",
-  unsupported_version: 'This hub does not serve the API revision this server relies on. describe_hub says which revisions it serves; the server needs updating, or the hub does.',
+  unsupported_version: 'This hub does not serve the API revision this server relies on. describe_hub says which revisions it serves, and which of the two to update.',
   unsupported_capability: 'This hub does not offer that part of the API. describe_hub lists what it offers.',
   forbidden: 'The hub does not let the configured person read this. ARMATURE_USER names who the server reads as.',
   not_registered: 'The configured person is not registered on this hub. ARMATURE_USER names who the server reads as.',
@@ -179,6 +180,8 @@ const GENERAL = 'Check the arguments, or call describe_hub to see what this hub 
  * this; it says only that the refusal is final for that identity.
  */
 function meaning(err: HubError): string {
+  // The refusal lists what the hub does serve (ADR-0059 decision 3), which says which of the two is behind (compatibility.ts).
+  if (err.code === 'unsupported_version' && Array.isArray(err.details.supported) && err.details.supported.length) return fitSentence(err.details.supported.map(String));
   if (err.code !== 'registration_ended') return MEANING[err.code] ?? GENERAL;
   const id = typeof err.details.externalId === 'string' ? err.details.externalId : undefined;
   const who = id === undefined ? 'The identity the server sends' : id.startsWith('agent:') ? `The agent the server writes as (ARMATURE_AGENT, ${id})` : `The person the server reads as (ARMATURE_USER, ${id})`;

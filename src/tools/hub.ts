@@ -5,7 +5,8 @@
 import * as z from 'zod';
 import { answer, stamped } from '../answer.js';
 import { at, atOf, RECORD_CLASSES, where } from '../args.js';
-import type { Discovered, Registrar } from '../server.js';
+import { fitOf, fitSentence, HUB_REVISION, SERVER_PRODUCT, SERVER_VERSION, WORKS_WITH } from '../compatibility.js';
+import { readDiscovery, type Discovered, type Registrar } from '../server.js';
 import { firstLine, label, when } from './format.js';
 
 export function registerHubTools(r: Registrar, discovered: Discovered | undefined): void {
@@ -17,22 +18,35 @@ export function registerHubTools(r: Registrar, discovered: Discovered | undefine
     {
       title: 'Describe the hub',
       description:
-        "What this Armature hub is: the instance's name, whether it is a shared hub or a person's workspace hub, the API revisions it serves, how it identifies callers, and its capabilities with their settings (coverage thresholds, export profiles); and how this server reads it. Ask this first in a conversation; the other tools' answers name the commit they read.",
+        "What this Armature hub is: the instance's name, the release it runs, whether it is a shared hub or a person's workspace hub, the API revisions it serves, how it identifies callers, and its capabilities with their settings (coverage thresholds, export profiles); and how this server reads it, with this server's own version and whether the two fit, and if not, which to update. Ask this first in a conversation; the other tools' answers name the commit they read.",
       inputSchema: z.object({}),
     },
     async (_args, client) => {
-      const result = await client.discover();
+      const result = await readDiscovery(client, r.unversioned);
       const data = result.data;
       const name = data.instance?.name;
       const lines = [
         `${name ? `${name}: ` : ''}${data.role === 'workspace' ? "a person's workspace hub" : 'a shared hub'} at ${config.hubUrl}.`,
+        // The release is for a person to read; the fit is decided by revision (compatibility.ts).
+        ...(data.release ? [`Runs ${data.release.product} ${data.release.version}.`] : []),
         `Newest API revision ${data.versions[0]}; ${data.versions.length} served.`,
+        fitSentence(data.versions),
         `Identifies callers by ${data.identity.resolver === 'header' ? 'a trusted header (loopback only)' : data.identity.resolver}.`,
         `${Object.keys(data.capabilities).length} capabilities: ${Object.keys(data.capabilities).sort().join(', ')}.`,
         `This server reads ${config.branch} unless a tool names another branch or a commit${config.user ? `, as ${config.user}` : ''}; writes are ${config.writes ? 'on' : 'off'}.`,
       ];
       if (discovered && 'unreachable' in discovered) lines.push('The hub could not be reached when this server started, so every tool is offered; restart the server to offer only those this hub serves.');
-      const server = { branch: config.branch, writes: config.writes, ...(config.user ? { user: config.user } : {}), tools: r.names };
+      const server = {
+        product: SERVER_PRODUCT,
+        version: SERVER_VERSION,
+        revision: HUB_REVISION,
+        fit: fitOf(data.versions),
+        worksWith: WORKS_WITH,
+        branch: config.branch,
+        writes: config.writes,
+        ...(config.user ? { user: config.user } : {}),
+        tools: r.names,
+      };
       return answer(lines.join('\n'), { ...data, server }, r);
     }
   );
