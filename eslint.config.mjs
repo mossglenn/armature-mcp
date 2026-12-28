@@ -29,4 +29,9 @@ export default defineConfig(
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
     },
   },
+  // scripts/release.mjs runs under Node before the build, so it is JavaScript; it uses these two of Node's globals.
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', URL: 'readonly' } },
+  },
 );
