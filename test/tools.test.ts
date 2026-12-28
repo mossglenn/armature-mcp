@@ -106,6 +106,19 @@ describe('where a read goes, and the commit it names', () => {
     await close();
   });
 
+  it('refuses an id with no record in it, which would make the path a list or its parent, before asking the hub', async () => {
+    const hub = fakeHub({ '/api/v1/documents/User/demo-reviewer': { body: { '@id': 'User/demo-reviewer', '@type': 'User' }, commit: HEAD } });
+    const { client, close } = await connected(config(), hub.fetch);
+    for (const id of ['', 'User/', '.', '..', 'User/.', 'User/..']) {
+      expect((await client.callTool({ name: 'get_record', arguments: { type: 'User', id } })).isError, JSON.stringify(id)).toBe(true);
+    }
+    expect(hub.asked).toHaveLength(0);
+    // The control: a real id still reaches the hub.
+    await client.callTool({ name: 'get_record', arguments: { type: 'User', id: 'User/demo-reviewer' } });
+    expect(hub.asked.map((a) => a.path)).toEqual(['/api/v1/documents/User/demo-reviewer']);
+    await close();
+  });
+
   it('refuses a class the schema does not have before asking the hub', async () => {
     const hub = fakeHub({});
     const { client, close } = await connected(config(), hub.fetch);
