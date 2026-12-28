@@ -73,7 +73,7 @@ One tool per hub read, named for the question it answers rather than the route, 
 
 | Tool | Hub call | Notes |
 |---|---|---|
-| `describe_hub` | `GET /discover` | Revisions served, capabilities with their settings (coverage thresholds, batch limit, export profiles) |
+| `describe_hub` | `GET /discover` | Revisions served, capabilities with their settings (coverage thresholds, batch limit, export profiles); *since 2026-12-27 (§8):* the release the hub runs, this server's version, and whether the two fit |
 | `describe_schema` | `GET /schema` | Classes, their category and fields; summarized by default, one class in full on request |
 | `list_branches` | `GET /branches` | Each branch with its head: commit, author, message, time |
 | `list_modules` | `GET /documents/Module` | The usual entry point; course and sequence |
@@ -187,6 +187,8 @@ The tool list is fixed when the server starts. The 2026-07-28 revision announces
 *Since 2026-12-23 (§13, questions 27 and 28):* two rules after the commit's: tell the person which branch and commit an answer reads, so they can come back to the same state; and when asked why the design is as it is, trace the record, since the reasons people recorded and their reviews are records of their own.
 
 This makes the server the first client to build its surface from discovery, which is what ADR-0059 decision 6 provided `/discover` for.
+
+*Since 2026-12-27 (GitHub issue #19): which Armature a version works with.* The server decides as the hub does, by revision: `HUB_REVISION` against the revisions a hub serves, never by release number, which ADR-0094 decision 3 keeps for Armature and Armature Desktop alone. A person reads releases, so `WORKS_WITH` (`src/compatibility.ts`) states the same fact as one: the first release that serves `HUB_REVISION`, and the breaking release that ends it, since from a breaking revision a hub serves no earlier one (ADR-0084 decision 2; ADR-0094 decision 5 plans it as 0.4.0); for 0.3.0, "Armature 0.3.0 or later, before 0.4.0, and Armature Desktop the same". A hub past that release refuses an earlier revision on every route, discovery included, and serves a request that names none (Armature's `app/lib/api/version.ts` at `v0.3.0`), so discovery, at start and in `describe_hub`, asks once more with no revision when the first is refused; before, such a hub was taken for one that could not be reached and every tool was offered. `describe_hub`, every `unsupported_version` refusal (from its `supported` list) and the start's line on standard error say which side to update: a hub whose oldest revision is newer than `HUB_REVISION` has passed a breaking release, so the server; any other that lacks it, the hub. A hub too old still serves the server's reads, as Armature serves a newer client's (ADR-0059 decision 3), and refuses its writes. The decision rests on `versions` and `supported` listing only what a hub serves, as the API reference says today; ADR-0084 is not built, and how it lists the boundary is to be read when it is.
 
 ---
 
