@@ -4,6 +4,7 @@
  * refusals with what they mean.
  */
 import { describe, expect, it } from 'vitest';
+import { CLASS_CATEGORY } from '@armature/types';
 import { fit } from '../src/answer.js';
 import { configFromEnv } from '../src/config.js';
 import { ALL_TOOLS, connected, fakeHub, summary, text } from './helpers.js';
@@ -69,6 +70,39 @@ describe('where a read goes, and the commit it names', () => {
     expect(summary(atCommit)).toContain(`on commit ${HEAD}:`);
     await client.callTool({ name: 'get_record', arguments: { type: 'LearningObjective', id: 'o1', ref: HEAD, branch: 'main' } });
     expect(hub.asked[1]!.query).toEqual({ branch: 'main', ref: HEAD });
+    await close();
+  });
+
+  it('offers the classes about people to no list or record read but get_record, which opens one User (plan §13, question 30)', async () => {
+    const PEOPLE = ['User', 'Grant', 'RegistrationEnd'];
+    // The control: the pinned schema still has all three, so their absence below is the server's choice.
+    expect(PEOPLE.filter((c) => c in CLASS_CATEGORY)).toEqual(PEOPLE);
+    const { client, close } = await connected(config(), fakeHub({}).fetch, { discovered: { served: ALL_SERVED } });
+    const classes = Object.fromEntries(
+      (await client.listTools()).tools
+        .filter((t) => (t.inputSchema.properties as Record<string, { enum?: string[] }> | undefined)?.type?.enum)
+        .map((t) => [t.name, (t.inputSchema.properties as Record<string, { enum: string[] }>).type!.enum])
+    );
+    // describe_schema describes every class, since a class's fields say nothing about anyone.
+    const schema = (await client.listTools()).tools.find((t) => t.name === 'describe_schema')!;
+    expect((schema.inputSchema.properties as Record<string, { enum: string[] }>).class!.enum).toEqual(expect.arrayContaining(PEOPLE));
+    expect(Object.keys(classes).sort()).toEqual(['attestation_status', 'compare_record', 'find_records', 'get_record', 'record_history', 'trace_record', 'what_references']);
+    for (const [name, offered] of Object.entries(classes)) {
+      expect(offered, name).toContain('LearningObjective');
+      expect(PEOPLE.filter((c) => offered.includes(c)), name).toEqual(name === 'get_record' ? ['User'] : []);
+    }
+    await close();
+  });
+
+  it('refuses find_records over User before asking the hub, and get_record reads one User', async () => {
+    const person = { '@id': 'User/demo-reviewer', '@type': 'User', displayName: 'Demo Reviewer' };
+    const hub = fakeHub({ '/api/v1/documents/User/demo-reviewer': { body: person, commit: HEAD } });
+    const { client, close } = await connected(config(), hub.fetch);
+    expect((await client.callTool({ name: 'find_records', arguments: { type: 'User' } })).isError).toBe(true);
+    expect(hub.asked).toHaveLength(0);
+    const one = await client.callTool({ name: 'get_record', arguments: { type: 'User', id: 'demo-reviewer' } });
+    expect(one.isError, text(one)).toBeFalsy();
+    expect(summary(one)).toContain('displayName: Demo Reviewer');
     await close();
   });
 
