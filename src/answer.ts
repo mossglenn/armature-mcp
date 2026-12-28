@@ -170,6 +170,21 @@ const MEANING: Record<string, string> = {
 
 const GENERAL = 'Check the arguments, or call describe_hub to see what this hub serves.';
 
+/**
+ * Since 2026-12-13 any route may answer 403 registration_ended, with the
+ * externalId of the identity refused (Armature's ADR-0092, client-changes of
+ * that date). Its meaning needs that identity: the server reads as
+ * ARMATURE_USER and writes as ARMATURE_AGENT, whose externalId always starts
+ * agent: (config.ts). Armature gives no reason for an ending, so neither does
+ * this; it says only that the refusal is final for that identity.
+ */
+function meaning(err: HubError): string {
+  if (err.code !== 'registration_ended') return MEANING[err.code] ?? GENERAL;
+  const id = typeof err.details.externalId === 'string' ? err.details.externalId : undefined;
+  const who = id === undefined ? 'The identity the server sends' : id.startsWith('agent:') ? `The agent the server writes as (ARMATURE_AGENT, ${id})` : `The person the server reads as (ARMATURE_USER, ${id})`;
+  return `${who}: its registration on this instance has ended, and the hub refuses it everything. Trying again, or signing in again, changes nothing; only the instance's administrator can restore it.`;
+}
+
 export function refusal(err: unknown): CallToolResult {
   if (err instanceof HubError) {
     const detail = { error: err.code, status: err.status, message: err.message, ...err.details };
@@ -177,7 +192,7 @@ export function refusal(err: unknown): CallToolResult {
     const violations = Array.isArray(err.details.violations)
       ? (err.details.violations as Array<{ code?: string; field?: string; message?: string }>).map((v) => `\n- ${v.code ?? 'violation'}${v.field ? ` (${v.field})` : ''}: ${v.message ?? ''}`).join('')
       : '';
-    const text = `The hub refused (${err.status} ${err.code}): ${err.message}\n${MEANING[err.code] ?? GENERAL}${remote}${violations}`;
+    const text = `The hub refused (${err.status} ${err.code}): ${err.message}\n${meaning(err)}${remote}${violations}`;
     return { isError: true, content: [{ type: 'text', text }], structuredContent: { serverSummary: text, ...detail } };
   }
   const message = err instanceof Error ? err.message : String(err);

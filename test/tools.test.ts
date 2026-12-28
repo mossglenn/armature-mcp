@@ -109,6 +109,22 @@ describe('records', () => {
     await close();
   });
 
+  it('answers an ended registration as final, naming the setting that holds the identity refused', async () => {
+    const ended = (externalId: string) =>
+      fakeHub({ '/api/v1/documents/Attestation': { status: 403, body: { error: 'registration_ended', message: `The registration of ${externalId} on this instance has ended`, externalId } } });
+    for (const [externalId, setting] of [['demo-designer@example.edu', 'ARMATURE_USER'], ['agent:claude-demo', 'ARMATURE_AGENT']]) {
+      const { client, close } = await connected(config(), ended(externalId).fetch);
+      const result = await client.callTool({ name: 'find_records', arguments: { type: 'Attestation' } });
+      expect(result.isError).toBe(true);
+      expect(text(result)).toContain('The hub refused (403 registration_ended)');
+      expect(text(result)).toContain(`${setting}, ${externalId}`);
+      expect(text(result)).toContain('Trying again, or signing in again, changes nothing');
+      expect(text(result)).not.toContain('Check the arguments');
+      expect(result.structuredContent).toMatchObject({ error: 'registration_ended', status: 403, externalId });
+      await close();
+    }
+  });
+
   it('record_history leaves the diff off unless asked, and names the person an assistant acted for', async () => {
     const entries = [
       { commit: 'c2', author: 'User/design-assistant', message: 'File a finding\n\nArmature-On-Behalf-Of: demo-designer@example.edu', timestamp: 1_790_000_200 },
