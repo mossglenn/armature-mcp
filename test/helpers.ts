@@ -26,15 +26,20 @@ export interface Asked {
 
 /**
  * A hub that answers paths with canned JSON, each with the commit as its ETag,
- * and records what it was asked. A route's key is the path without the query.
+ * and records what it was asked. A route's key is the path without the query;
+ * a route given as a function answers by the request, as a hub that refuses
+ * one Armature-Version and serves a request with none.
  */
-export function fakeHub(routes: Record<string, { status?: number; body: unknown; commit?: string }>) {
+type Route = { status?: number; body: unknown; commit?: string };
+export function fakeHub(routes: Record<string, Route | ((asked: Asked) => Route)>) {
   const asked: Asked[] = [];
   const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url);
     const headers = Object.fromEntries(new Headers(init?.headers).entries());
-    asked.push({ method: init?.method ?? 'GET', ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}), path: url.pathname, query: Object.fromEntries(url.searchParams), headers });
-    const route = routes[url.pathname];
+    const request: Asked = { method: init?.method ?? 'GET', ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}), path: url.pathname, query: Object.fromEntries(url.searchParams), headers };
+    asked.push(request);
+    const given = routes[url.pathname];
+    const route = typeof given === 'function' ? given(request) : given;
     const json = { 'Content-Type': 'application/json', 'Armature-Version': '2026-11-20' };
     if (!route) return new Response(JSON.stringify({ error: 'not_found', message: `No route ${url.pathname}` }), { status: 404, headers: json });
     const etag = route.commit ?? (route.status && route.status >= 400 ? undefined : 'commit0000000000000000000000000');

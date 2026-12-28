@@ -48,11 +48,13 @@ describe.skipIf(!hub)('against a hub with the ICICLE seed', () => {
 
     it('describe_hub: a shared hub under header identity that serves the revision this server relies on', async () => {
       const result = await call('describe_hub');
-      const d = data<{ role: string; versions: string[]; identity: { resolver: string } }>(result);
+      const d = data<{ role: string; versions: string[]; identity: { resolver: string }; server: { fit: string } }>(result);
       expect(d.role).toBe('remote');
       expect(d.versions).toContain(HUB_REVISION);
       expect(d.identity.resolver).toBe('header');
+      expect(d.server.fit).toBe('fits');
       expect(summary(result)).toContain('a shared hub');
+      expect(summary(result)).toContain(`asks for API revision ${HUB_REVISION}, which this hub serves.`);
     });
 
     it("list_branches: main's latest commit is the reviewer's affirmation", async () => {

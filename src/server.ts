@@ -10,35 +10,33 @@
  * hub cannot be reached at start, every tool is offered: the hub may be
  * started later, and until then each call says it could not be reached.
  */
-import { createClient } from '@armature/client';
+import { createClient, HubError } from '@armature/client';
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import type * as z from 'zod';
 import { DEFAULT_BUDGET, guarded } from './answer.js';
+import { HUB_REVISION, SERVER_VERSION } from './compatibility.js';
 import type { Config } from './config.js';
 import { registerHubTools } from './tools/hub.js';
 import { registerIntelligenceTools } from './tools/intelligence.js';
 import { registerProposalTools } from './tools/proposals.js';
 import { registerRecordTools } from './tools/records.js';
 
-/**
- * The API revision this server relies on, sent as Armature-Version: the oldest
- * that has every route it calls, not the newest the client knows, so a hub one
- * revision behind still answers (the lesson of Armature's REMOTE_REVISION,
- * ADR-0065 decision 5's note of 2026-11-21). Raised only when a tool needs a
- * newer route.
- */
-export const HUB_REVISION = '2026-11-20';
+/** The revision, the version and which Armature they fit live in compatibility.ts (plan §8). */
+export { HUB_REVISION, SERVER_VERSION } from './compatibility.js';
 
 export const SERVER_NAME = 'armature';
-export const SERVER_VERSION = '0.3.0';
 
 export type ArmatureClient = ReturnType<typeof createClient>;
 
-/** A client of the hub; `asAgent` adds Armature-Agent, which only the write tools' clients send. */
-export function hubClient(config: Config, fetch?: typeof globalThis.fetch, capabilities?: string[], asAgent = false): ArmatureClient {
+/**
+ * A client of the hub; `asAgent` adds Armature-Agent, which only the write
+ * tools' clients send. `version` null sends no Armature-Version, for discovery
+ * alone (readDiscovery).
+ */
+export function hubClient(config: Config, fetch?: typeof globalThis.fetch, capabilities?: string[], asAgent = false, version: string | null = HUB_REVISION): ArmatureClient {
   return createClient({
     baseUrl: config.hubUrl,
-    version: HUB_REVISION,
+    version,
     ...(config.user ? { user: config.user } : {}),
     ...(asAgent && config.agent ? { agent: config.agent } : {}),
     ...(config.localToken ? { localToken: config.localToken } : {}),
@@ -47,15 +45,32 @@ export function hubClient(config: Config, fetch?: typeof globalThis.fetch, capab
   });
 }
 
-/** What the server found at start: the capabilities the hub serves, or why it could not ask. */
-export type Discovered = { served: string[] } | { unreachable: string };
+/** What the server found at start: the capabilities and revisions the hub serves, or why it could not ask. */
+export type Discovered = { served: string[]; versions?: string[] } | { unreachable: string };
 
-/** Reads the hub's capabilities once, at start, giving up after `timeoutMs`. */
-export async function discoverHub(config: Config, fetch?: typeof globalThis.fetch, timeoutMs = 5_000): Promise<Discovered> {
+/**
+ * GET /discover at HUB_REVISION, and once more with no revision when the hub
+ * refuses that one. A hub past a breaking release refuses an earlier revision
+ * on every route, discovery included, and serves a request that names none
+ * under its own (Armature's ADR-0084 decision 2, its app/lib/api/version.ts),
+ * so without this the server could not tell such a hub from one it cannot
+ * reach, nor say which of the two to update.
+ */
+export async function readDiscovery(client: ArmatureClient, unversioned: () => ArmatureClient) {
   try {
-    const client = createClient({ baseUrl: config.hubUrl, version: HUB_REVISION, timeout: timeoutMs, ...(config.user ? { user: config.user } : {}), ...(fetch ? { fetch } : {}) });
-    const { data } = await client.discover();
-    return { served: Object.keys(data.capabilities) };
+    return await client.discover();
+  } catch (err) {
+    if (err instanceof HubError && err.code === 'unsupported_version') return unversioned().discover();
+    throw err;
+  }
+}
+
+/** Reads the hub's capabilities and revisions once, at start, giving up after `timeoutMs`. */
+export async function discoverHub(config: Config, fetch?: typeof globalThis.fetch, timeoutMs = 5_000): Promise<Discovered> {
+  const client = (version: string | null) => createClient({ baseUrl: config.hubUrl, version, timeout: timeoutMs, ...(config.user ? { user: config.user } : {}), ...(fetch ? { fetch } : {}) });
+  try {
+    const { data } = await readDiscovery(client(HUB_REVISION), () => client(null));
+    return { served: Object.keys(data.capabilities), versions: data.versions };
   } catch (err) {
     return { unreachable: err instanceof Error ? err.message : String(err) };
   }
@@ -81,6 +96,8 @@ export interface Registrar {
   /** The tools registered so far, in order; the stdio test and describe_hub read it. */
   names: string[];
   role: HubRole;
+  /** A client that sends no Armature-Version, for readDiscovery alone. */
+  unversioned(): ArmatureClient;
   /**
    * Registers a read tool when the hub serves `capability` (always when it is
    * null, or when the hub could not be asked). The body gets the parsed
@@ -136,6 +153,7 @@ export function createServer(config: Config, options: ServerOptions = {}): McpSe
     budget: options.budget ?? DEFAULT_BUDGET,
     names: [],
     role,
+    unversioned: () => hubClient(config, options.fetch, undefined, false, null),
     read(capability, name, spec, body) {
       if (capability && served && !served.has(capability)) return;
       registrar.names.push(name);
