@@ -19,6 +19,27 @@ export const RECORD_CLASSES = Object.keys(CLASS_CATEGORY).filter(
   (name) => !(SUBDOCUMENT_CLASSES as readonly string[]).includes(name)
 ) as [ClassName, ...ClassName[]];
 
+/**
+ * The classes whose records are about a person or their access (plan §13,
+ * question 30): a person's name, email and institution, the roles a person
+ * holds on each branch, and whose registration on the instance has ended. The
+ * hub lets anyone registered read them, and lets Grant be listed by person,
+ * for an administrator (Armature's ADR-0068, decision 8); this server reads as
+ * a designer and never lists or counts people (plan §1, Armature's ADR-0021),
+ * and find_records' summary counts what it lists. So no tool lists them, and
+ * no record tool reads them, but get_record opens one User: answers name
+ * people by id (attestedBy, a commit's author), and one person's record gives
+ * that id a name, so a person knows whom to ask. describe_schema still
+ * describes the classes, since a class's fields say nothing about anyone.
+ */
+const PERSON_CLASSES: readonly ClassName[] = ['User', 'Grant', 'RegistrationEnd'];
+
+/** The classes find_records lists and the record tools read: every class but those about people. */
+export const DESIGN_CLASSES = RECORD_CLASSES.filter((name) => !PERSON_CLASSES.includes(name)) as [ClassName, ...ClassName[]];
+
+/** The classes get_record opens: the design's, and one User by id. */
+const OPENED_CLASSES = RECORD_CLASSES.filter((name) => name === 'User' || !PERSON_CLASSES.includes(name)) as [ClassName, ...ClassName[]];
+
 export const at = {
   branch: z
     .string()
@@ -30,9 +51,19 @@ export const at = {
     .describe('A commit id to read at, as an earlier answer named it: pass the commit from your first answer to every follow-up, so the conversation reads one state of the design. Pass this or branch, not both.'),
 };
 
+const id = z.string().describe("The record's id, as Type/local (LearningObjective/lateral-reading-check) or the local part alone.");
+
 export const record = {
-  type: z.enum(RECORD_CLASSES).describe("The record's class, such as LearningObjective, AssessmentItem, Module or DesignNote."),
-  id: z.string().describe("The record's id, as Type/local (LearningObjective/lateral-reading-check) or the local part alone."),
+  type: z.enum(DESIGN_CLASSES).describe("The record's class, such as LearningObjective, AssessmentItem, Module or DesignNote."),
+  id,
+};
+
+/** get_record's record: as the others', and also one User, by the id an answer gave. */
+export const openedRecord = {
+  type: z
+    .enum(OPENED_CLASSES)
+    .describe("The record's class, such as LearningObjective, AssessmentItem, Module or DesignNote; or User, for the person an answer named by id (attestedBy, a commit's author)."),
+  id,
 };
 
 /**

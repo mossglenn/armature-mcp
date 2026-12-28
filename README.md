@@ -93,8 +93,8 @@ Every read takes `branch` or `ref` (a commit id), not both, and reads `ARMATURE_
 | `describe_schema` | `GET /schema` | Every class by category with its fields, or one class in full with what each field means |
 | `list_branches` | `GET /branches` | Every branch with its latest commit, author and message |
 | `list_modules` | `GET /documents/Module` | Every module by course and sequence |
-| `get_record` | `GET /documents/:type/:id` | One record whole: its fields, its parts, its rationale |
-| `find_records` | `GET /documents/:type` | Records of a class whose fields equal given values, paged |
+| `get_record` | `GET /documents/:type/:id` | One record whole: its fields, its parts, its rationale; or one person, by the id an answer gave |
+| `find_records` | `GET /documents/:type` | Records of a class whose fields equal given values, paged; never people or their access |
 | `record_history` | `GET /documents/:type/:id/history` | The commits that touched a record, with author, reason and the person an assistant acted for |
 | `compare_record` | `GET /documents/:type/:id/diff` | Each field of a record that changed between two commits, before and after |
 | `branch_changes` | `GET /branches/:name/changes` | What a branch inserted, updated and deleted since a commit |
