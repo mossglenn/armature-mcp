@@ -3,9 +3,11 @@
 #   check     ESLint (eslint.config.mjs), type-check, build, and the tests
 #             that need no hub: the tools
 #             through the protocol against a fake hub, the configuration, and
-#             the built server over stdio; and the self-tests of the two
+#             the built server over stdio; the self-tests of the two
 #             scripts an Orca worktree runs, scripts/worktree-setup.sh and
-#             scripts/session-preflight.sh, every case of each.
+#             scripts/session-preflight.sh, every case of each; and the
+#             Claude Desktop bundle's manifest, which release.yml packs
+#             (bundle/manifest.json, mcpb validate).
 #   contract  The same tests against a real hub: TerminusDB as a service, and
 #             Armature checked out at the commit package.json pins for
 #             @armature/client, seeded with its ICICLE demo seed
@@ -26,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4, pinned as release.yml pins it
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,6 +42,8 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run build
       - run: pnpm test
+      - name: The Claude Desktop bundle's manifest
+        run: pnpm exec mcpb validate bundle/manifest.json
 
   contract:
     runs-on: ubuntu-latest
@@ -67,7 +71,7 @@ jobs:
           repository: mossglenn/armature
           ref: ${{ steps.pin.outputs.sha }}
           path: armature
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4, pinned as release.yml pins it
       - uses: actions/setup-node@v4
         with:
           node-version: 22
