@@ -12,8 +12,8 @@
     "armature-mcp": "dist/armature-mcp.mjs"
   },
   "dependencies": {
-    "@armature/client": "github:mossglenn/armature#7a8e48c87adba3fdad43dcd86bb22dcd707b689c&path:packages/client",
-    "@armature/types": "github:mossglenn/armature#7a8e48c87adba3fdad43dcd86bb22dcd707b689c&path:packages/types",
+    "@armature/client": "github:mossglenn/armature#79fa30b81b692ef497b2ddfc6e7fa908f2b0fc75&path:packages/client",
+    "@armature/types": "github:mossglenn/armature#79fa30b81b692ef497b2ddfc6e7fa908f2b0fc75&path:packages/types",
     "@modelcontextprotocol/server": "2.4.0",
     "zod": "4.3.6"
   },
