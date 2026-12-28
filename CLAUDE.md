@@ -18,7 +18,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 ## The repo
 
 - `mossglenn/armature-mcp` on GitHub, public, MIT, created 2026-11-21, cloned at `~/Dev/armature-mcp`.
-- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 29). Code, tests and Armature cite these sections by number: never renumber them.
+- Unlike Lint's, this tool's design lives here: `docs/plan.md` is the design and what building decided, moved from Armature on 2026-11-21; Armature's `docs/mcp-server-plan.md` is a pointer to it. §1 to §11 the design, with dated notes where building chose; §12 the milestones, each with its *Built* note; §13 the questions, each decided (a new one is numbered on from 30). Code, tests and Armature cite these sections by number: never renumber them.
 - Read at the start: nothing else.
 
 ## Repository map
@@ -27,19 +27,20 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `src/compatibility.ts`: `HUB_REVISION`, the server's version, and which Armature they work with (`WORKS_WITH`, §8), with its reasons at its top.
 - `src/answer.ts`: the summary and the size budget (§5). `src/args.ts`: the shared arguments, `branch` or `ref` and the record (§4).
 - `src/tools/`: `hub.ts` (orientation, §4.1), `records.ts` (§4.2), `intelligence.ts` (§4.3), `proposals.ts` (§4.5, writes), `format.ts` (how the summaries say things); each but `format.ts` with its reasons at its top.
-- `test/`: `helpers.ts` (the SDK's client over an in-memory pair, and a fake hub); `server`, `tools` and `proposals` against the fake hub; `config` the environment's parsing; `stdio` the built server; `contract` against a real hub; `eval` the evaluation's grader, with no model.
+- `test/`: `helpers.ts` (the SDK's client over an in-memory pair, and a fake hub); `server`, `tools` and `proposals` against the fake hub; `config` the environment's parsing; `bundle` the Claude Desktop bundle's manifest; `release` the release script; `stdio` the built server; `contract` against a real hub; `eval` the evaluation's grader, with no model.
 - `eval/`: the evaluation set (`docs/plan.md` §9; §13, questions 19 to 24): `questions.ts` (the twelve, each with its reads and facts), `grade.ts` (a transcript read and graded in code), `run.ts` (puts each question to `claude -p` with the built server attached, on the contract hub); each with its reasons at its top. `runs/` holds each run's summary, committed; the transcripts go to `.eval/`, ignored by git.
 - `docs/plan.md`: the design and what building decided (The repo, above).
 - `eslint.config.mjs`: the linter's rules and their reasons (`docs/plan.md` §13, question 18).
 - `dist/`: the built `armature-mcp.mjs`, ignored by git.
-- `scripts/`: `worktree-setup.sh` (a new Orca worktree's install and build, run by `orca.yaml`) and `session-preflight.sh` (the start check, run by `.claude/settings.json`); each with its reasons at its top and a `--self-test`, both run in CI.
+- `scripts/`: `worktree-setup.sh` (a new Orca worktree's install and build, run by `orca.yaml`) and `session-preflight.sh` (the start check, run by `.claude/settings.json`); each with its reasons at its top and a `--self-test`, both run in CI. `release.mjs`: what `release.yml` asks of a tag, and the release's notes, tested by `test/release.test.ts`.
+- `bundle/manifest.json`: the Claude Desktop bundle's manifest (`docs/plan.md` §13, question 29), packed with the build by `release.yml`.
 - `orca.yaml`: Orca's setup for a new worktree (`armature-practice/claude/tooling.md`, § Orca).
-- `.github/`: `workflows/ci.yml` (CI) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
+- `.github/`: `workflows/ci.yml` (CI), `workflows/release.yml` (a release, on a tag) and the issue templates, copies of `armature-practice/templates/`. `SECURITY.md`: the same.
 - `.claude/`: `SESSION.md`; `history/`, the log, with its `README.md`; `HISTORY.md`, the archive before it; and `settings.json`, the start check's hook.
 
 ## Build and test
 
-- pnpm 10.28.0; Node 22 or later (22 in CI); TypeScript 5.9.3, esbuild 0.25.12, Vitest 4.0.8; `@modelcontextprotocol/server` 2.4.0 with Zod 4.3.6, and `@modelcontextprotocol/client` 2.4.0 for the tests; ESLint 10.17.0 with typescript-eslint 8.72.1. No formatter is configured: never run Prettier or any other over the files. The build is not committed, so there is no drift check.
+- pnpm 10.28.0; Node 22 or later (22 in CI); TypeScript 5.9.3, esbuild 0.25.12, Vitest 4.0.8; `@modelcontextprotocol/server` 2.4.0 with Zod 4.3.6, and `@modelcontextprotocol/client` 2.4.0 for the tests; ESLint 10.17.0 with typescript-eslint 8.72.1; `@anthropic-ai/mcpb` 2.1.2, which validates and packs the bundle. No formatter is configured: never run Prettier or any other over the files. The build is not committed, so there is no drift check.
 - `pnpm install`; `pnpm run lint`; `pnpm run build` writes `dist/armature-mcp.mjs`; `pnpm run typecheck`; `pnpm test` runs everything that needs no hub. `stdio.test.ts` needs the build first and is skipped without it. `pnpm run eval` (after the build, with the contract hub up and nothing else using its database) puts the evaluation set to Claude on the person's own `claude` sign-in; it is never in `pnpm test` or CI (`docs/plan.md` §13, question 23).
 - The pin: `@armature/client` and `@armature/types` at Armature `79fa30b`, the `v0.3.0` release (client revision 2026-12-23). `HUB_REVISION`, `2026-11-20` (`src/compatibility.ts`), is the oldest revision with every route the server calls; a capability the hub lacks removes its tools at start (`GET /discover`, `docs/plan.md` §8) rather than requiring a newer revision. It moves, with the pin in the same commit, only when a tool comes to require a newer route; the pin may move alone. `WORKS_WITH` beside it, the release a person reads (README, Which Armature it works with), moves with it and when the breaking release that ends it is named again; `SERVER_VERSION` there equals `package.json`'s version, which a test holds.
 - Real-hub tests: database `armature_mcp_contract`, the hub on port 3199, both started from Armature as `README.md` § Development says. Run them as `ARMATURE_HUB_URL=http://localhost:3199 pnpm test`; without that variable, `contract.test.ts` and the hub case of `stdio.test.ts` are skipped.
@@ -49,7 +50,7 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 
 ## CI
 
-`.github/workflows/ci.yml`, the only workflow, its jobs described in its header: `check` (the two scripts' self-tests, ESLint, typecheck, build, the tests that need no hub) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`.
+Two workflows, each with its jobs described in its header. `.github/workflows/ci.yml`: `check` (the two scripts' self-tests, ESLint, typecheck, build, the tests that need no hub, the bundle's manifest) and `contract` (TerminusDB v12.0.7 as a service, Armature checked out at the pin, `npm run demo:reset` over the container's own `armature_icicle`, its hub on 3100, every test with `ARMATURE_HUB_URL`). Its runs on `main`: `gh run list --workflow ci.yml --branch main`. `.github/workflows/release.yml`, on a tag `v<version>` with `package.json`'s version (`v<version>-<label>` a rehearsal, as a prerelease): `build`, read-only, checks, builds and packs the bundle, the file and their notes; `draft`, the one job that may write, installs nothing and drafts the GitHub release from them; a person publishes the draft. `pnpm/action-setup` is pinned by commit in both workflows. A tag is pushed only on Amos's word.
 
 ## Branches and commits
 
@@ -61,7 +62,8 @@ An MCP (Model Context Protocol) server that lets an AI assistant (Claude Desktop
 - `README.md`: its status line when a milestone is built; Configuration, the tools tables and Proposals when a tool, argument or variable changes; Development when a test needs another hub or writes something new; Which Armature it works with when `HUB_REVISION` or `WORKS_WITH` changes.
 - `eval/questions.ts` when a tool, argument or fact a question names changes; a description changed to pass the set is followed by two full runs (`docs/plan.md` §9, the note of 2026-12-23).
 - `docs/plan.md`: §4 a tool or argument, §5 the answer form, §8 discovery or the instructions, §12 a milestone's *Built* note, §13 a decision; a building choice as a dated note where the design describes it.
-- `.github/workflows/ci.yml`'s header when a job changes.
+- `.github/workflows/ci.yml`'s or `release.yml`'s header when a job changes.
+- `bundle/manifest.json` when a variable changes (`test/bundle.test.ts` fails until it follows), and its version with `package.json`'s.
 - In Armature, by an Armature pull request: `docs/icicle-demo-script.md` when a tool a beat uses changes. Nothing else there: Armature keeps no status for a tool with its own repo (Armature's PR #312), so where this server stands is this repo's `README.md` status line, `.claude/SESSION.md` and its GitHub issues.
 
 ## Sessions

@@ -12,32 +12,42 @@ The server decides by API revision, not by release number, as every Armature too
 
 ## Running it
 
-Needs Node 22 or later, pnpm 10 (`corepack enable` gives it), and an Armature hub to talk to.
+Each [release](https://github.com/mossglenn/armature-mcp/releases) carries two files, built from the same source: `armature-mcp-<version>.mcpb`, a bundle Claude Desktop installs, and `armature-mcp-<version>.mjs`, the server as one file, for Claude Code and any other MCP client. Its notes name the Armature it works with (above).
 
-```sh
-pnpm install
-pnpm run build          # → dist/armature-mcp.mjs
-```
-
-A hub with the ICICLE demonstration's seed, from an Armature checkout:
+It needs an Armature hub to talk to. A hub with the ICICLE demonstration's seed, from an Armature checkout:
 
 ```sh
 npm run demo:reset      # seeds the database armature_icicle on the local store
 npm run demo:start      # a hub on http://localhost:3100 and the viewer on :3000
 ```
 
+### In Claude Desktop
+
+Download the `.mcpb` file and open it. Claude Desktop installs it and asks for its settings: the hub's address, your identifier, the branch, whether the assistant may propose, the agent it writes as, and on Armature Desktop's hub the pairing key, which it keeps in the system's keychain. Each is one of the variables under Configuration. It runs on the Node that comes with Claude Desktop, so nothing else is installed. The bundle is not signed yet, so Claude Desktop may say so before it installs.
+
+Ask: *"Describe the Armature hub."* Then the demonstration's questions: *"Why does the .org item have C as its key?"*, *"What would raising the lateral-reading objective to Evaluate affect?"*
+
 ### In Claude Code
+
+Download the `.mjs` file; it needs Node 22 or later.
 
 ```sh
 claude mcp add armature \
   -e ARMATURE_HUB_URL=http://localhost:3100 \
   -e ARMATURE_USER=demo-designer@example.edu \
-  -- node /absolute/path/to/armature-mcp/dist/armature-mcp.mjs
+  -- node /absolute/path/to/armature-mcp-<version>.mjs
 ```
 
-### In Claude Desktop
+### From a checkout
 
-In `claude_desktop_config.json` (Settings → Developer → Edit Config):
+Needs Node 22 or later and pnpm 10 (`corepack enable` gives it).
+
+```sh
+pnpm install
+pnpm run build          # → dist/armature-mcp.mjs
+```
+
+Give `dist/armature-mcp.mjs` to Claude Code as above, or to Claude Desktop in `claude_desktop_config.json` (Settings → Developer → Edit Config):
 
 ```json
 {
@@ -54,7 +64,7 @@ In `claude_desktop_config.json` (Settings → Developer → Edit Config):
 }
 ```
 
-Claude Desktop does not read the shell's `PATH`: if Node comes from nvm or another version manager, give its absolute path (`which node`) as `command`. Restart Claude Desktop; `armature` appears among its tools. Ask: *"Describe the Armature hub."* Then the demonstration's questions: *"Why does the .org item have C as its key?"*, *"What would raising the lateral-reading objective to Evaluate affect?"*
+Claude Desktop does not read the shell's `PATH`: if Node comes from nvm or another version manager, give its absolute path (`which node`) as `command`. Restart Claude Desktop; `armature` appears among its tools.
 
 ## Configuration
 
@@ -66,7 +76,7 @@ Environment variables only; the server reads nothing else.
 | `ARMATURE_USER` | none | The person's external identifier, sent as `Armature-User`; on a workspace hub, its owner |
 | `ARMATURE_AGENT` | none | The agent's external identifier (`agent:…`), sent as `Armature-Agent` on writes; registered on the hub as an agent `User` (the ICICLE seed has `agent:armature-mcp`) |
 | `ARMATURE_BRANCH` | `main` | The branch read when a tool names none |
-| `ARMATURE_WRITES` | `off` | `on` offers the proposal tools; needs `ARMATURE_USER` and `ARMATURE_AGENT` |
+| `ARMATURE_WRITES` | `off` | `on` (or `true`, as the bundle's checkbox sends it) offers the proposal tools; needs `ARMATURE_USER` and `ARMATURE_AGENT` |
 | `ARMATURE_LOCAL_TOKEN` | none | A workspace hub's pairing key, from Armature Desktop |
 
 A bad value stops the server at start with a message on standard error and exit code 2. Standard output is the protocol, so the server never writes anything else there.
@@ -148,6 +158,8 @@ pnpm run eval -- --only 2,9 --model claude-haiku-5-5
 Each run writes its summary to `eval/runs/` (committed) and its transcripts to `.eval/` (not). `ARMATURE_DIR` names the Armature checkout whose `demo:reset` and `demo:change` it calls, `~/Dev/armature` by default.
 
 The server asks the hub for API revision `HUB_REVISION` (`src/compatibility.ts`), the oldest that has every route it calls, so a hub one revision behind still answers. Raise it only when a tool needs a newer route, and move the Armature pin with it; `WORKS_WITH` beside it, and Which Armature it works with above, change with it, and when the breaking release that ends it is named again.
+
+**A release** is a tag: `v<version>` with `package.json`'s version, or `v<version>-<label>` for a rehearsal, drafted as a prerelease. `.github/workflows/release.yml` checks the tag (`scripts/release.mjs`), runs the checks that need no hub, builds, packs the Claude Desktop bundle from `bundle/manifest.json` with `mcpb`, and drafts the release with both files and its notes; a person reads the draft and publishes it. The manifest's version and settings follow `package.json` and the variables `src/config.ts` reads (`test/bundle.test.ts`).
 
 ## License
 
