@@ -51,7 +51,17 @@ export const at = {
     .describe('A commit id to read at, as an earlier answer named it: pass the commit from your first answer to every follow-up, so the conversation reads one state of the design. Pass this or branch, not both.'),
 };
 
-const id = z.string().describe("The record's id, as Type/local (LearningObjective/lateral-reading-check) or the local part alone.");
+/**
+ * A record's id. The client puts its local part, after any Type/, into the
+ * path; an empty one, `.` or `..` would make that path the class's list
+ * (documents/User/) or its parent, so get_record could list the people
+ * question 30 keeps out. Armature 0.3.0's router answers both 404, but the
+ * decision should not rest on a router, so such an id is refused here.
+ */
+const id = z
+  .string()
+  .refine((v) => !['', '.', '..'].includes(v.slice(v.indexOf('/') + 1)), { message: 'An id names one record: Type/local or the local part, not empty, . or ..' })
+  .describe("The record's id, as Type/local (LearningObjective/lateral-reading-check) or the local part alone.");
 
 export const record = {
   type: z.enum(DESIGN_CLASSES).describe("The record's class, such as LearningObjective, AssessmentItem, Module or DesignNote."),
