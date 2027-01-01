@@ -23,7 +23,7 @@ What it must demonstrate, in order of weight:
 
 Constraints from the rest of the project, which hold throughout:
 
-- **The server is a client.** It reaches the hub over HTTP through `@armature/client` and never touches the store (Development Principle 1). It needs no change to the API or the schema; anything it seems to need from the hub is tested against the two-client rule first.
+- **The server is a client.** It reaches the hub over HTTP through `@armatureproject/client` and never touches the store (Development Principle 1). It needs no change to the API or the schema; anything it seems to need from the hub is tested against the two-client rule first.
 - **No raw query route.** ADR-0062 refuses `POST /api/v1/query`. Every question maps to an intelligence read, a list filter, a document read, a history or diff read, or a declared export slice. The server adds no query language of its own.
 - **No per-person aggregate**, in the hub or in the server (ADR-0021 decision 4: tools inherit the norm). The hub's refusal is friction, not a barrier (ADR-0021 decision 3): a model could list every attestation and count by attester itself. The server's instructions tell it not to, and the evaluation set (§9) asks the question to check that the model declines rather than works around the refusal.
 - **Nothing derived is stored** (ADR-0056). The server keeps no cache of answers beyond one request.
@@ -51,7 +51,7 @@ assistant (Claude Desktop, Claude Code, …)
    │  MCP: stdio first; Streamable HTTP once the hub has OIDC
    ▼
 armature-mcp  ── tools, resources, prompts; shapes answers; no state beyond a request
-   │  @armature/client: Armature-Version, Armature-Capabilities, Armature-User, If-Match
+   │  @armatureproject/client: Armature-Version, Armature-Capabilities, Armature-User, If-Match
    ▼
 hub /api/v1   ── reads at a ref; writes through the pipeline; refusals by stable code
                a workspace hub on the person's machine (reads and writes), or a remote hub (reads only)
@@ -59,8 +59,8 @@ hub /api/v1   ── reads at a ref; writes through the pipeline; refusals by st
 
 *Which hub (decided 2026-10-30).* On a person's machine the server talks to their **workspace hub** (ADR-0065), the same `/api/v1` on loopback, where it reads the person's own work in progress and where its writes land in the person's workspace beside Quiver's and CoQui's; the person's push carries them to the remote. Against a **remote hub** the server only reads (ADR-0067 decision 10; §7). The server learns which it has from `GET /discover` (`armature/workspace`); on a workspace hub, branch creation, merge, deletion and user registration answer 400 `remote_only`, and a ref the clone does not hold answers 404 `unknown_ref` with `remote_needed` when offline (workspace hub plan §8, §9).
 
-- **Language and SDK.** TypeScript on the official MCP SDK, because `@armature/client` and `@armature/types` are TypeScript and give the server the hub's types, its error codes and the schema as data for free. The v2 line, `@modelcontextprotocol/server` (2.4.0; 2.0.0 shipped 2026-07-27), implements the 2026-07-28 revision, needs Node 20 or later and Zod 4, which `@armature/types` already uses (4.3.6), so its schemas can feed tool inputs directly. It serves stdio with `serveStdio` and HTTP with a stateless `createMcpHandler`, and by default answers clients still on the 2025 revisions without a session ([npm](https://www.npmjs.com/package/@modelcontextprotocol/server), [legacy clients](https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/docs/serving/legacy-clients.md)). That default stays on: whether a given assistant speaks the 2026 revision yet is not something the server should depend on.
-- **Where it lives.** Its own repository, `mossglenn/armature-mcp`, installing `@armature/client` and `@armature/types` by git reference, as CoQui does (§13 question 1).
+- **Language and SDK.** TypeScript on the official MCP SDK, because `@armatureproject/client` and `@armatureproject/types` are TypeScript and give the server the hub's types, its error codes and the schema as data for free. The v2 line, `@modelcontextprotocol/server` (2.4.0; 2.0.0 shipped 2026-07-27), implements the 2026-07-28 revision, needs Node 20 or later and Zod 4, which `@armatureproject/types` already uses (4.3.6), so its schemas can feed tool inputs directly. It serves stdio with `serveStdio` and HTTP with a stateless `createMcpHandler`, and by default answers clients still on the 2025 revisions without a session ([npm](https://www.npmjs.com/package/@modelcontextprotocol/server), [legacy clients](https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/docs/serving/legacy-clients.md)). That default stays on: whether a given assistant speaks the 2026 revision yet is not something the server should depend on.
+- **Where it lives.** Its own repository, `mossglenn/armature-mcp`, installing `@armatureproject/client` and `@armatureproject/types` by git reference, as CoQui does (§13 question 1).
 - **Configuration.** Environment variables, the convention for stdio servers: `ARMATURE_HUB_URL` (default `http://localhost:3100`), `ARMATURE_USER` (the person's `externalId`; on a workspace hub, its owner; *added 2026-10-30*), `ARMATURE_AGENT` (the agent's `externalId`, sent as `Armature-Agent` on writes), `ARMATURE_BRANCH` (the default branch to read, `main`), `ARMATURE_WRITES` (`off` by default); on a workspace hub also `ARMATURE_LOCAL_TOKEN`, the pairing key the desktop program hands a tool it launches or the person pastes once, sent as `Armature-Local-Token` on writes (ADR-0065 decision 7, note of 2026-10-30).
 
 ---
@@ -124,7 +124,7 @@ The server refuses any write to `main` before the hub sees it, sends `If-Match` 
 
 - **Annotations.** Every read: `readOnlyHint: true`, `idempotentHint: true`, `openWorldHint: false` (the hub is a closed domain, not the open web). The three writes: `readOnlyHint: false`, `destructiveHint: false` (each adds a record on a branch and changes nothing that exists), `idempotentHint: false`. Clients treat annotations as hints, so the server enforces the same rules itself.
 - **Titles and descriptions** are written for the model: when to use the tool, what it returns, what to pass forward, and one example question. Every argument carries a description (the SDK's advice).
-- **Arguments.** `type` is an enumeration of the schema's classes read at start (*since 2026-11-21, M1:* the classes of the pinned `@armature/types`, less its five subdocument classes, so the list needs no read and is the one the server was built and tested against; a class Armature adds later reaches it when the pin moves; *since 2026-12-28, §13, question 30:* less `User`, `Grant` and `RegistrationEnd`, the classes about people, but for `get_record`, which opens one `User`, and `describe_schema`, which describes them all); identifiers are accepted as `Type/id` or as the bare local part when `type` is given; `branch` and `ref` are mutually exclusive, as in the hub.
+- **Arguments.** `type` is an enumeration of the schema's classes read at start (*since 2026-11-21, M1:* the classes of the pinned `@armatureproject/types`, less its five subdocument classes, so the list needs no read and is the one the server was built and tested against; a class Armature adds later reaches it when the pin moves; *since 2026-12-28, §13, question 30:* less `User`, `Grant` and `RegistrationEnd`, the classes about people, but for `get_record`, which opens one `User`, and `describe_schema`, which describes them all); identifiers are accepted as `Type/id` or as the bare local part when `type` is given; `branch` and `ref` are mutually exclusive, as in the hub.
 - **Order and count.** About twenty read tools and three writes, listed in a fixed order (the specification asks for deterministic order). The specification sets no limit on count; the evaluation in §9 is the check that the model picks the right one.
 
 ---
@@ -179,7 +179,7 @@ Every tool returns two forms of the same answer:
 
 ## 8. Versioning and capabilities
 
-At start the server calls `GET /discover` and registers only the tools whose capability the hub serves: `module_coverage` needs `armature/intelligence.coverage`, `item_statistics` needs `armature/intelligence.item-statistics`, and so on. Each call sends `Armature-Version` with the revision the server was built against and `Armature-Capabilities` with the capabilities it relies on; `@armature/client` sends both, taking the capabilities when a client is created, so the server creates one client per group of tools. A hub without a capability therefore offers no tool for it, rather than a tool that fails. 
+At start the server calls `GET /discover` and registers only the tools whose capability the hub serves: `module_coverage` needs `armature/intelligence.coverage`, `item_statistics` needs `armature/intelligence.item-statistics`, and so on. Each call sends `Armature-Version` with the revision the server was built against and `Armature-Capabilities` with the capabilities it relies on; `@armatureproject/client` sends both, taking the capabilities when a client is created, so the server creates one client per group of tools. A hub without a capability therefore offers no tool for it, rather than a tool that fails. 
 
 The tool list is fixed when the server starts. The 2026-07-28 revision announces a changed tool list only on a `subscriptions/listen` stream, and a hub's capabilities change only when it is upgraded, so restarting the server after an upgrade is enough ([versioning](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)).
 
@@ -319,6 +319,8 @@ Each with the options and the recommendation the plan above is written to.
 11. **Names.** Repository `armature-mcp`, package `@armature/mcp` (the scope the client and types use), server name `armature`, tool names without a prefix since clients namespace by server.
 
     *Recommendation:* as stated. The alternative, an `armature_` prefix on every tool, only repeats what the client already shows. *Decided 2026-11-21, as recommended.*
+
+    > **Note (2027-01-01):** the package is `@armatureproject/mcp`, and the client and types it installs are `@armatureproject/client` and `@armatureproject/types` (GitHub issue #36). Armature renamed its packages on 2026-12-31 because npm publishes a scope only for its holder and `@armature` was not available (Armature's PR #430; its ADR-0094, decision 1, note of 2026-12-31); this package follows the same rule, so it keeps "the scope the client and types use". The repository, the server name and the tool names are unchanged.
 
 12. **Where this plan lives.**
     - (a) Here until M0, then `armature-mcp/docs/plan.md`, with a pointer from `development-plan.md` §2's reference clients.
