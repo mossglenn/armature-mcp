@@ -20,7 +20,7 @@
  * the model there. Not `summary`, which several hub answers already use (the
  * impact and attestation reads' counts).
  */
-import { HubError, type HubResult } from '@armature/client';
+import { HubError, type HubResult } from '@armatureproject/client';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { fitSentence } from './compatibility.js';
 

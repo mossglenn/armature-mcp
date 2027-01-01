@@ -4,7 +4,7 @@
  * the commit read (ADR-0056: nothing derived is stored); the summaries only
  * restate them.
  */
-import type { CoverageReport, CoverageVerdict } from '@armature/client';
+import type { CoverageReport, CoverageVerdict } from '@armatureproject/client';
 import * as z from 'zod';
 import { answer, stamped } from '../answer.js';
 import { at, atOf, record, where } from '../args.js';

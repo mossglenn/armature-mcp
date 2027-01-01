@@ -13,7 +13,7 @@
  * branch, agent-<topic>, which this server's naming makes; only notes and
  * findings, never objectives, items or activities; no merge, no deletion.
  */
-import { VALID_ConfidenceLevel, VALID_DesignNoteCategory } from '@armature/types';
+import { VALID_ConfidenceLevel, VALID_DesignNoteCategory } from '@armatureproject/types';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import * as z from 'zod';
 import { answer, refuse, stamped } from '../answer.js';

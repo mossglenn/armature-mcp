@@ -10,7 +10,7 @@
  * hub cannot be reached at start, every tool is offered: the hub may be
  * started later, and until then each call says it could not be reached.
  */
-import { createClient, HubError } from '@armature/client';
+import { createClient, HubError } from '@armatureproject/client';
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import type * as z from 'zod';
 import { DEFAULT_BUDGET, guarded } from './answer.js';
