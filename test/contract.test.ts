@@ -10,7 +10,7 @@
  * writes its owner's grant on main; the earlier blocks read main as the seed
  * left it, so run `npm run demo:reset` in Armature before running this again.
  */
-import { createClient } from '@armature/client';
+import { createClient } from '@armatureproject/client';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { configFromEnv } from '../src/config.js';
 import { discoverHub, HUB_REVISION } from '../src/server.js';

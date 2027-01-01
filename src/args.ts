@@ -3,14 +3,14 @@
  * branch or a commit, never both, as the hub requires) and which record. Each
  * carries a description, since the model reads it to choose a value.
  */
-import { CLASS_CATEGORY, SUBDOCUMENT_CLASSES, type ClassName } from '@armature/types';
+import { CLASS_CATEGORY, SUBDOCUMENT_CLASSES, type ClassName } from '@armatureproject/types';
 import * as z from 'zod';
-import type { AtRef } from '@armature/client';
+import type { AtRef } from '@armatureproject/client';
 import type { Config } from './config.js';
 
 /**
  * Every class a record can be: the schema's classes, as the pinned
- * @armature/types has them, less the subdocuments (an item's parts, external
+ * @armatureproject/types has them, less the subdocuments (an item's parts, external
  * references, attachments), which are inside a record and have no address of
  * their own. A class added to Armature later reaches this list when the pin
  * moves.

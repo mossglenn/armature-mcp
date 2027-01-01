@@ -4,7 +4,7 @@
  * refusals with what they mean.
  */
 import { describe, expect, it } from 'vitest';
-import { CLASS_CATEGORY } from '@armature/types';
+import { CLASS_CATEGORY } from '@armatureproject/types';
 import { fit } from '../src/answer.js';
 import { configFromEnv } from '../src/config.js';
 import { ALL_TOOLS, connected, fakeHub, summary, text } from './helpers.js';
